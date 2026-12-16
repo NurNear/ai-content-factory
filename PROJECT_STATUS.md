@@ -2,7 +2,7 @@
 
 ## Git · 16 ธันวาคม 2026
 
-สร้าง Git ในโครงการเดิม ใช้ main และ origin แบบ HTTPS ไปยัง NurNear/ai-content-factory ตั้งอีเมลเฉพาะ repository ตรวจ git ls-remote แล้วไม่พบ branch ปลายทาง ณ เวลาตั้งค่า ยังไม่ยืนยันสิทธิ์ push ตรวจ git check-ignore แล้วไฟล์ลับและ dependencies ถูกละเว้น อัปเดต PROJECT_STATUS.md, CHANGELOG.md และ ROADMAP.md เท่านั้นในรอบตั้งค่า ตรวจด้วย `git status -sb`, `git remote -v` และ `git log -1 --oneline` รออนุมัติส่งโค้ดขึ้น GitHub แยกจาก Step 5
+สร้าง Git ในโครงการเดิม ใช้ main และ origin แบบ HTTPS ไปยัง NurNear/ai-content-factory ตั้งอีเมลเฉพาะ repository ตรวจ git ls-remote แล้วไม่พบ branch ปลายทาง ณ เวลาตั้งค่า ยังไม่ยืนยันสิทธิ์ push ตรวจ git check-ignore แล้วไฟล์ลับและ dependencies ถูกละเว้น อัปเดต PROJECT_STATUS.md, CHANGELOG.md และ ROADMAP.md เท่านั้นในรอบตั้งค่า ตรวจด้วย `git status -sb`, `git remote -v` และ `git log -1 --oneline` เจ้าของอนุมัติและส่ง e0e3858 ไป main สำเร็จแล้ว ใช้ macOS Keychain เฉพาะคำสั่งเพราะ path ของ gh เดิมหายไป ไม่แก้ Git config ส่วนกลาง ตรวจด้วย `git ls-remote origin refs/heads/main` เทียบ `git rev-parse HEAD` ไม่มีการเปลี่ยนโค้ดหรือทดสอบแอปเพิ่ม รออนุมัติ Step 5
 
 **Step 4 ผ่านเกณฑ์ออฟไลน์แล้ว** หยุดรออนุมัติ Step 5 การเชื่อมต่อจริงจาก Step 3 เป็นผลที่เจ้าของรายงาน ยังไม่มีผลยืนยัน CLI รุ่นนี้กับ Google จริง
 
