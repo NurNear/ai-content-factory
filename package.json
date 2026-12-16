@@ -1,0 +1,44 @@
+{
+  "name": "ai-content-factory",
+  "version": "1.0.0",
+  "description": "",
+  "scripts": {
+    "cli": "node --import tsx src/main.ts",
+    "typecheck": "tsc -p tsconfig.test.json",
+    "lint": "eslint src tests *.ts *.js *.mjs",
+    "test": "vitest run",
+    "build": "tsc",
+    "format:check": "prettier --check src tests *.ts *.js *.mjs",
+    "auth:login": "node --import tsx src/main.ts auth:login",
+    "auth:test": "node --import tsx src/main.ts auth:test",
+    "jobs:list": "node --import tsx src/main.ts jobs:list",
+    "jobs:get": "node --import tsx src/main.ts jobs:get",
+    "jobs:validate": "node --import tsx src/main.ts jobs:validate",
+    "jobs:status": "node --import tsx src/main.ts jobs:status",
+    "jobs:render": "node --import tsx src/main.ts jobs:render"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "module",
+  "dependencies": {
+    "@google-cloud/local-auth": "3.0.1",
+    "commander": "^14.0.3",
+    "googleapis": "^191.0.0",
+    "pino": "^10.4.0",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.8",
+    "eslint": "^9.39.5",
+    "prettier": "^3.10.3",
+    "tsx": "^4.23.16",
+    "typescript": "5.9",
+    "typescript-eslint": "^8.76.0",
+    "vitest": "^4.1.12"
+  },
+  "private": true,
+  "engines": {
+    "node": ">=22.14"
+  }
+}

@@ -1,0 +1,11 @@
+node_modules/
+dist/
+outputs/
+assets/
+*.log
+.DS_Store
+.env
+secrets/
+coverage/
+logs/
+.node_modules-step3/
