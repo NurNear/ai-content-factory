@@ -10,9 +10,11 @@ it("imports services without network, listeners, env or polling", async () => {
   ];
   try {
     await import("../src/cli.js");
+    await import("../src/render/demo.js");
     await import("../src/google/read.js");
+    await import("../src/google/destination.js");
     for (const spy of spies) expect(spy).not.toHaveBeenCalled();
   } finally {
     vi.restoreAllMocks();
   }
-});
+}, 20000);

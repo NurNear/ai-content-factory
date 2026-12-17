@@ -75,6 +75,43 @@ export const settings = z.strictObject({
   default_duration: seconds,
   max_workers: z.literal(1),
 });
+// Validate the complete extended layout, then discard all sheet metadata.
+// In particular, render_command is untrusted text and never an instruction.
+const extendedSettings = settings
+  .extend({
+    queue_tab: z.literal("Content Queue"),
+    logs_tab: z.literal("Logs"),
+    output_folder_id: z.string().regex(/^[A-Za-z0-9_-]*$/),
+    schema_version: text,
+    render_command: text,
+    test_data: z.boolean(),
+  })
+  .transform(
+    ({
+      execution_mode,
+      polling_enabled,
+      cron_enabled,
+      auto_publish,
+      language,
+      width,
+      height,
+      fps,
+      default_duration,
+      max_workers,
+    }) => ({
+      execution_mode,
+      polling_enabled,
+      cron_enabled,
+      auto_publish,
+      language,
+      width,
+      height,
+      fps,
+      default_duration,
+      max_workers,
+    }),
+  );
+const sheetSettings = z.union([settings, extendedSettings]);
 export type Rows = unknown[][];
 export function guard(rows: Rows) {
   const entries = rows.filter((row) => row.some((v) => v !== "" && v != null));
@@ -83,7 +120,15 @@ export function guard(rows: Rows) {
     new Set(entries.map((r) => r[0])).size !== entries.length
   )
     fail("UNSAFE_SETTINGS_KEYS", 4);
-  const result = settings.safeParse(Object.fromEntries(entries));
+  // Sheets omits the trailing cell when the folder has not been configured.
+  const result = sheetSettings.safeParse(
+    Object.fromEntries(
+      entries.map(([key, value]) => [
+        key,
+        key === "output_folder_id" && value === undefined ? "" : value,
+      ]),
+    ),
+  );
   if (!result.success) fail("UNSAFE_SETTINGS", 4);
   return result.data;
 }

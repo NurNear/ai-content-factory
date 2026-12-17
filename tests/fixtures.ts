@@ -43,6 +43,10 @@ export function fake(data = rows) {
     tabs: vi.fn(async () => [] as string[]),
     jobs: vi.fn(async () => queue(columns, data)),
     drive: vi.fn(async () => true),
+    reviewSettings: vi.fn(async () => ({
+      config: guard(settings),
+      testData: null,
+    })),
     settings: vi.fn(async () => guard(settings)),
     write: vi.fn(),
     upload: vi.fn(),

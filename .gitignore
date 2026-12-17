@@ -9,3 +9,10 @@ secrets/
 coverage/
 logs/
 .node_modules-step3/
+
+.tts-private/
+
+.tools/
+/.delivery-private/
+
+/env.text

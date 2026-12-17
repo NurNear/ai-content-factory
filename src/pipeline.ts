@@ -1,14 +1,31 @@
+import type { StockVideo } from "./media/commons.js";
 import type { Job, settings } from "./domain.js";
 import type { z } from "zod";
 import { fail } from "./errors.js";
 export interface TTS {
-  synthesize(voice: string, language: string): Promise<string>;
+  readonly cacheId: string;
+  synthesize(text: string, language: string): Promise<Buffer>;
 }
 export interface Assets {
-  search(query: string): Promise<string[]>;
+  byId(id: number): Promise<StockVideo>;
+  search(query: string): Promise<StockVideo[]>;
+  download(
+    video: StockVideo,
+  ): Promise<{ file: string; cacheHit: boolean; reviewRequired: boolean }>;
+}
+export interface AIImageProvider {
+  generate(input: { prompt: string; width: number; height: number }): Promise<{
+    bytes: Buffer;
+    provider: string;
+    model: string;
+    rightsReference: string;
+  }>;
 }
 export interface Subtitles {
-  create(job: Job): Promise<string>;
+  create(scenes: readonly { voice: string; seconds: number }[]): {
+    srt: string;
+    vtt: string;
+  };
 }
 export interface Renderer {
   render(job: Job, inputs: string[], output: string): Promise<void>;
