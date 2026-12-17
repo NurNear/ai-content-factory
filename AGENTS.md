@@ -1,7 +1,14 @@
 # AGENTS.md — AI Content Factory
 
 ## Mission and scope
-Build a Thai faceless short-video production CLI, using Google Sheets as the content queue and Google Drive for future outputs. ChatGPT prepares content; the owner approves and manually triggers production. Step 4 builds the CLI foundation only. Never start real video production in this phase.
+Build a Thai faceless short-video production CLI with a Google Sheets queue and private Google Drive delivery. The owner approves each job and manually initiates production. Step 4 describes the foundation. Follow the current handover below and the latest verified entries in PROJECT_STATUS.md and ROADMAP.md.
+
+## Current handover — 17 December 2026
+
+- **Step 10 complete.** The owner accepted CT-004 Sunrise and authorized one manual delivery. Drive verification matched the local SHA-256 and size. A separate readback confirmed one file, one DELIVERY_VERIFIED log, COMPLETED, 100% and the matching Output_URL. The clip remains private and unpublished. Do not rerender, reupload or append another receipt for this completed job.
+- **Approved reference.** CT-004 uses a manually supplied Tova WAV, Sunrise music at 96 BPM, Thai subtitle style E and real Pexels walking footage. Scenes 1 and 6 carry AI labels. Output is 45 seconds, 1080 × 1920 at 30 fps. Verify rights for each new asset.
+- **Operational limits.** This delivery used local scripts and media excluded from Git. The general production CLI remains disabled. Keep real queue rendering fail-closed. The local reservation and Sheets checks provide no distributed lock. The exception for CT-004 under test_data=true has ended. Preserve all test data and require fresh approval for any new production or delivery.
+- **Step 11 proposed, awaiting owner approval.** Create a reusable production preset based on Sunrise. No implementation or new job has been authorized. Continue manual operation only. Refresh this section at each approved milestone.
 
 ## Non-negotiable operating rules
 - MANUAL / ON-DEMAND only. No polling, cron, scheduler, file watcher, daemon, background worker, persistent listener, or automatic publishing. A temporary loopback OAuth callback during an explicitly requested login is allowed; close it afterwards.

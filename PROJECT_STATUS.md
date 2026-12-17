@@ -1,6 +1,8 @@
 # สถานะโครงการ ณ 17 ธันวาคม 2026
 
-บันทึก Git หลัง Step 10 · เตรียมส่งโค้ด ชุดทดสอบ และเอกสารไป origin/main เพิ่ม /env.text ใน .gitignore คงไฟล์สิทธิ์ สื่อและสคริปต์ส่งมอบเฉพาะเครื่องไว้นอก Git ตรวจด้วย `git diff --cached --check` และเทียบ `git rev-parse HEAD` กับ `git ls-remote origin refs/heads/main` หลัง push ผลทดสอบล่าสุดอยู่ด้านล่าง ยังไม่เริ่ม Step 11
+## หลัง Step 10 · 17 ธันวาคม 2026
+
+ตรวจแล้วว่า commit `cf8c811` ขึ้น origin/main สำเร็จ รอบนี้ปรับเฉพาะ AGENTS.md, PROJECT_STATUS.md, ROADMAP.md และ CHANGELOG.md ให้ตรงกับผลส่งมอบ CT-004 ที่ตรวจแล้ว สื่อและสคริปต์ส่งมอบยังอยู่เฉพาะเครื่อง การอนุมัติเดิมสิ้นสุดที่ CT-004 รอเจ้าของอนุมัติ Step 11 เพื่อทำ preset จาก Sunrise ยังไม่เริ่มงานใหม่ ตรวจเอกสารด้วย `git diff --check` และ `git grep -n 'Step 11' -- AGENTS.md PROJECT_STATUS.md ROADMAP.md CHANGELOG.md` ผ่าน `npm run typecheck && npm run lint && npm test && npm run build && npm run format:check` รวม 201 tests ไม่มีการเขียน Sheets หรือ Drive ในรอบนี้
 
 ## Step 10 · ส่งมอบ CT-004 สำเร็จ 17 ธันวาคม 2026
 
