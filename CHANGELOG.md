@@ -1,5 +1,9 @@
 # ประวัติการพัฒนา
 
+## การปิดงานทุกครั้ง · 17 ธันวาคม 2026
+
+เจ้าของกำหนดให้ตรวจและปรับทุกไฟล์ที่เกี่ยวข้องก่อนส่งมอบ รวมงานบางส่วนและงานที่ติดขัด บันทึกใน AGENTS.md, PROJECT_STATUS.md, CHANGELOG.md และ ROADMAP.md แล้ว รอบนี้เปลี่ยนเฉพาะเอกสาร Step 10 เสร็จแล้ว ยังรออนุมัติ Step 11 ตรวจด้วย `git diff --check` และ `npm run typecheck && npm run lint && npm test && npm run build && npm run format:check` ผ่านทุกขั้น รวม 201 tests
+
 ## หลัง Step 10 · 17 ธันวาคม 2026
 
 ตรวจแล้วว่า commit `cf8c811` ขึ้น origin/main สำเร็จ รอบนี้ปรับเฉพาะ AGENTS.md, PROJECT_STATUS.md, ROADMAP.md และ CHANGELOG.md ให้ตรงกับผลส่งมอบ CT-004 ที่ตรวจแล้ว สื่อและสคริปต์ส่งมอบยังอยู่เฉพาะเครื่อง การอนุมัติเดิมสิ้นสุดที่ CT-004 รอเจ้าของอนุมัติ Step 11 เพื่อทำ preset จาก Sunrise ยังไม่เริ่มงานใหม่ ตรวจเอกสารด้วย `git diff --check` และ `git grep -n 'Step 11' -- AGENTS.md PROJECT_STATUS.md ROADMAP.md CHANGELOG.md` ผ่าน `npm run typecheck && npm run lint && npm test && npm run build && npm run format:check` รวม 201 tests ไม่มีการเขียน Sheets หรือ Drive ในรอบนี้

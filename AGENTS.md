@@ -8,7 +8,7 @@ Build a Thai faceless short-video production CLI with a Google Sheets queue and 
 - **Step 10 complete.** The owner accepted CT-004 Sunrise and authorized one manual delivery. Drive verification matched the local SHA-256 and size. A separate readback confirmed one file, one DELIVERY_VERIFIED log, COMPLETED, 100% and the matching Output_URL. The clip remains private and unpublished. Do not rerender, reupload or append another receipt for this completed job.
 - **Approved reference.** CT-004 uses a manually supplied Tova WAV, Sunrise music at 96 BPM, Thai subtitle style E and real Pexels walking footage. Scenes 1 and 6 carry AI labels. Output is 45 seconds, 1080 × 1920 at 30 fps. Verify rights for each new asset.
 - **Operational limits.** This delivery used local scripts and media excluded from Git. The general production CLI remains disabled. Keep real queue rendering fail-closed. The local reservation and Sheets checks provide no distributed lock. The exception for CT-004 under test_data=true has ended. Preserve all test data and require fresh approval for any new production or delivery.
-- **Step 11 proposed, awaiting owner approval.** Create a reusable production preset based on Sunrise. No implementation or new job has been authorized. Continue manual operation only. Refresh this section at each approved milestone.
+- **Step 11 proposed, awaiting owner approval.** Create a reusable production preset based on Sunrise. No implementation or new job has been authorized. Continue manual operation only. Review this handover at the end of every task. Update it whenever progress, decisions, blockers, approvals or next actions change.
 
 ## Non-negotiable operating rules
 - MANUAL / ON-DEMAND only. No polling, cron, scheduler, file watcher, daemon, background worker, persistent listener, or automatic publishing. A temporary loopback OAuth callback during an explicitly requested login is allowed; close it afterwards.
@@ -56,6 +56,10 @@ Use repository documentation as the single source of truth for project context a
 8. Summarize current status and propose the next action in Thai. Respect existing approvals and wait for explicit approval before starting another step.
 
 ### Finish every task, including partial or blocked work
+
+- Before each handoff, compare the request, decisions, results and pending diff against all affected project files, including files outside the diff. Update every affected file in the same session without waiting for a reminder. Preserve unrelated changes and leave accurate, unaffected files alone.
+- Review AGENTS.md for current instructions and status, plus any affected source, tests, fixtures, example configuration, scripts, provider guides and other documentation. Keep examples and commands consistent with implemented behavior. Respect existing restrictions on secrets, test data, cloud writes and publishing.
+- Review the final diff and run the applicable checks. Report updated files, actual verification and any outstanding gaps in Thai. This maintenance rule does not authorize Git commits, pushes or external changes.
 
 - Update PROJECT_STATUS.md and CHANGELOG.md with actual progress, outstanding work, modified files, technical decisions, known issues, test results and anything unverified. Specify the next action, approval state and exact verification commands.
 - Update ROADMAP.md to reflect actual progress. Update ARCHITECTURE.md when architecture changes and README.md when setup or usage changes.
