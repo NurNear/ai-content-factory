@@ -1,5 +1,13 @@
 # แผนพัฒนา AI Story Factory (Bedtime v2)
 
+## Step 16 · ยกเลิกและลบงานเก่า `CT-001`–`CT-004` · 22 ธันวาคม 2026
+
+ลบงานเก่า `CT-001`–`CT-004` ออกจาก Google Sheets (`Content Queue` และ `Logs`), ย้าย `CT-004-Sunrise.mp4` บน Google Drive ลงถังขยะ (`trashed: true`) และลบไฟล์ `CT-004` ในเครื่อง (`outputs/CT-004/` ~299 MB และไฟล์ `CT-004` ใน `.delivery-private/`) เรียบร้อยแล้ว (`Dashboard` formulas ปกติ, `Content Queue` เหลือ `CT-005` `DRAFT`, `CT-006` `COMPLETED`, `CT-007` `PENDING`) — commit และ push เอกสาร handover รอบ `CT-006` + การยกเลิก `CT-001`–`CT-004` ขึ้น `origin/main` แล้ว ขั้นถัดไปคือผลิต `CT-007` (`PENDING`, 24 ฉาก, 600s) เมื่อเจ้าของสั่งเริ่มครับ
+
+## Step 16 · ส่งมอบ `CT-006` v6 สำเร็จ (`COMPLETED`, private Drive) · 22 ธันวาคม 2026
+
+เจ้าของตั้ง `Settings!test_data=false`, อนุมัติสิทธิ์สื่อทั้ง 14 รายการเป็น `VERIFIED`/`humanReviewed: true` และสั่ง `story:deliver --approve-delivery --execute` เรียบร้อยแล้ว (`fileId: 1S8WCrSeKFMjEvQxogExz-8Z4tRCo1u8g`, `9,281,075` ไบต์, SHA-256 `2f86abebb6811960ac681f7de5a4b3b232bc59b8518c17d2e93712b618a2a44e`, `Status=COMPLETED`, `Progress=100`, `Logs: DELIVERY_VERIFIED`, `readbackVerified: true`, private/ยังไม่เผยแพร่สาธารณะ) — ห้ามส่งมอบซ้ำ ขั้นถัดไปคือผลิต `CT-007` (`PENDING`, 24 ฉาก, 600s) เมื่อเจ้าของสั่งเริ่มครับ
+
 ## Step 16 · เตรียม `CT-007` พร้อมผลิต (`PENDING`, หยุดก่อนเรียก API) · 22 ธันวาคม 2026
 
 ปรับ `CT-007` (แถว 8, 24 ฉาก, 600s) เป็นกระต่ายเด็กหญิง (`เธอ`/`หนู`/`คะ`/`ค่ะ`, เว้นวรรค `เจ้าปุย `) พร้อมคำบรรยายชุดตรง `01-jaopui-girl-ref.png`, เปลี่ยนสถานะ `DRAFT → PENDING`, ผ่าน `jobs:validate CT-007` และคัดลอกภาพต้นแบบไว้ใน `.stories-private/CT-007/manual/references/` แล้ว **หยุดไว้ก่อนเริ่มเรียก Gemini API** รอเจ้าของสั่งผลิตในรอบถัดไป (คู่กับ `CT-006` v6 ที่ยังรอ `test_data=false` + ยืนยันสิทธิ์ 14 ไฟล์)

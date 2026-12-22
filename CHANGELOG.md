@@ -1,5 +1,17 @@
 # ประวัติการพัฒนา
 
+## Step 16 · ยกเลิกและลบงานเก่า `CT-001`–`CT-004` · 22 ธันวาคม 2026
+
+- ลบไฟล์ในเครื่อง: `outputs/CT-004/` (~299 MB) และ `.delivery-private/{CT-004.json,004.claim,send004.mjs}` (คง `.delivery-private/folder.id`, `.delivery-private/CT-006.json`, `outputs/CT-006/` ไว้ครบ)
+- ย้าย `CT-004-Sunrise.mp4` (`1Tf1MUOQPT6miQRoRUv6ahc97JcMv5TxV`) บน Google Drive ลงถังขยะ (`trashed: true`; คง `CT-006-short-01-story_short.mp4` และ `step9-colorbars.mp4`)
+- ลบแถว `CT-001`–`CT-004` ออกจาก `Content Queue` (แถวเดิม 2–5) และ `CT-001`, `CT-002`, `CT-004` ออกจาก `Logs` (แถวเดิม 2–4); ตรวจ `Dashboard` formulas ปกติ (`งานทั้งหมด=3`, `DRAFT=1`, `PENDING=1`, `COMPLETED=1`) และ `jobs:list` แสดงเฉพาะ `CT-005`, `CT-006`, `CT-007` (ไม่แก้ `src/` หรือ `tests/`)
+
+## Step 16 · ส่งมอบ `CT-006` v6 ขึ้น Google Drive แบบ private (`COMPLETED`) · 22 ธันวาคม 2026
+
+- อัปเดตสิทธิ์สื่อทั้ง 14 รายการ (`img-1..7`, `audio-scene-1..7`) ใน `.stories-private/CT-006/manifest-short-01.json` เป็น `rightsStatus: "VERIFIED"`, `humanReviewed: true` ตามการอนุมัติของเจ้าของ (หลัง `Settings!test_data=false`)
+- เรนเดอร์ออฟไลน์ซ้ำ (`\$0.00` API cost) เพื่ออัปเดตใบเสร็จ `.stories-private/CT-006/render-short-01.json` (MP4 เหมือนเดิมทุกไบต์ `9,281,075` ไบต์, SHA-256 `2f86abebb6811960ac681f7de5a4b3b232bc59b8518c17d2e93712b618a2a44e`) และผ่าน `story:verify` (`verified: true`, `receiptMatched: true`, `deliveryBlockedReasons: []`) + dry-run (`blockers: []`, `remoteMatches: 0`)
+- ส่งมอบผ่าน `story:deliver CT-006 --variant short-01 --approve-delivery --execute`: อัปโหลดขึ้นโฟลเดอร์ private `1XgYSUDGsTwiqHwnDEIiAxEu_X-ANVtFO` (`fileId: 1S8WCrSeKFMjEvQxogExz-8Z4tRCo1u8g`, `Output_URL: https://drive.google.com/file/d/1S8WCrSeKFMjEvQxogExz-8Z4tRCo1u8g/view`), อัปเดต `Content Queue` (`Status=COMPLETED`, `Progress=100`) และเพิ่ม `Logs` `DELIVERY_VERIFIED`, `readbackVerified: true` (private/ยังไม่เผยแพร่; ไม่แตะ `src/`, `CT-004`, หรือ `CT-007`)
+
 ## Step 16 · เตรียม `CT-007` กระต่ายเด็กหญิง & `PENDING` · 22 ธันวาคม 2026
 
 - อัปเดต `CT-007` แถว 8 (24 ฉาก, 600s) ผ่าน `updateJobContent` (ไม่เขียน `Logs`, readback ผ่าน, `2026-12-22T13:37:32.178+07:00`) เป็นกระต่ายเด็กหญิง (`เธอ`/`หนู`/`แม่คะ`/`ค่ะ`/`นะคะ`, เว้นวรรค `เจ้าปุย `) และล็อกชุดในทุก `visualQuery` ให้ตรง `01-jaopui-girl-ref.png`
