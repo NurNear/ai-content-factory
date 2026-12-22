@@ -1,10 +1,10 @@
 # ประวัติการพัฒนา
 
-## Step 16 · ยกเลิกและลบงานเก่า `CT-001`–`CT-004` · 22 ธันวาคม 2026
+## Step 16 · ยกเลิกและลบงานเก่า `CT-001`–`CT-005` · 22 ธันวาคม 2026
 
-- ลบไฟล์ในเครื่อง: `outputs/CT-004/` (~299 MB) และ `.delivery-private/{CT-004.json,004.claim,send004.mjs}` (คง `.delivery-private/folder.id`, `.delivery-private/CT-006.json`, `outputs/CT-006/` ไว้ครบ)
+- ลบไฟล์ในเครื่อง: `outputs/CT-004/` (~299 MB) และ `.delivery-private/{CT-004.json,004.claim,send004.mjs}` (ไม่มีไฟล์ `CT-005`; คง `.delivery-private/folder.id`, `.delivery-private/CT-006.json`, `outputs/CT-006/` ไว้ครบ)
 - ย้าย `CT-004-Sunrise.mp4` (`1Tf1MUOQPT6miQRoRUv6ahc97JcMv5TxV`) บน Google Drive ลงถังขยะ (`trashed: true`; คง `CT-006-short-01-story_short.mp4` และ `step9-colorbars.mp4`)
-- ลบแถว `CT-001`–`CT-004` ออกจาก `Content Queue` (แถวเดิม 2–5) และ `CT-001`, `CT-002`, `CT-004` ออกจาก `Logs` (แถวเดิม 2–4); ตรวจ `Dashboard` formulas ปกติ (`งานทั้งหมด=3`, `DRAFT=1`, `PENDING=1`, `COMPLETED=1`) และ `jobs:list` แสดงเฉพาะ `CT-005`, `CT-006`, `CT-007` (ไม่แก้ `src/` หรือ `tests/`)
+- ลบแถว `CT-001`–`CT-004` และ `CT-005` (แถว 2, ไม่มี `Logs`) ออกจาก `Content Queue` และ `CT-001`, `CT-002`, `CT-004` ออกจาก `Logs`; ตรวจ `Dashboard` formulas ปกติ (`งานทั้งหมด=2`, `DRAFT=0`, `PENDING=1`, `COMPLETED=1`) และ `jobs:list` แสดงเฉพาะ `CT-006` (`COMPLETED`) และ `CT-007` (`PENDING`) (ไม่แก้ `src/` หรือ `tests/`; commit และ push เอกสารขึ้น `origin/main` แล้ว)
 
 ## Step 16 · ส่งมอบ `CT-006` v6 ขึ้น Google Drive แบบ private (`COMPLETED`) · 22 ธันวาคม 2026
 

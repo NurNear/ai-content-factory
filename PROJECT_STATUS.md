@@ -1,14 +1,14 @@
 # สถานะโครงการ ณ 22 ธันวาคม 2026
 
-## Step 16 · ยกเลิกและลบงานเก่า `CT-001`–`CT-004` · 22 ธันวาคม 2026
+## Step 16 · ยกเลิกและลบงานเก่า `CT-001`–`CT-005` · 22 ธันวาคม 2026
 
-- **ขอบเขต:** ตามคำสั่งเจ้าของ ("ยกเลิก CT-004 เลย แล้ว commit & push" และยืนยันลบครบทั้ง 4 ส่วนรวม `CT-001`, `CT-002`, `CT-003`) โดยไม่แตะโค้ด `src/`/`tests/`, `CT-005`, `CT-006`, หรือ `CT-007`
+- **ขอบเขต:** ตามคำสั่งเจ้าของ (`CT-001`–`CT-004` จาก commit `8f9f074` และสั่งเพิ่ม "ลบ CT-005 ด้วย") โดยไม่แตะโค้ด `src/`/`tests/`, `CT-006`, หรือ `CT-007`
 - **การดำเนินการและผลตรวจ readback ที่ยืนยันแล้ว:**
-  - **ไฟล์ในเครื่อง:** ลบ `outputs/CT-004/` (~299 MB) และ `.delivery-private/{CT-004.json,004.claim,send004.mjs}` (คง `.delivery-private/folder.id`, `.delivery-private/CT-006.json`, `outputs/CT-006/`, `.stories-private/{CT-006,CT-007}` ไว้ครบ)
+  - **ไฟล์ในเครื่อง:** ลบ `outputs/CT-004/` (~299 MB) และ `.delivery-private/{CT-004.json,004.claim,send004.mjs}` (ไม่มีไฟล์ `CT-005` ในเครื่อง; คง `.delivery-private/folder.id`, `.delivery-private/CT-006.json`, `outputs/CT-006/`, `.stories-private/{CT-006,CT-007}` ไว้ครบ)
   - **Google Drive:** ย้าย `CT-004-Sunrise.mp4` (`1Tf1MUOQPT6miQRoRUv6ahc97JcMv5TxV`) ลงถังขยะ (`trashed: true`) — คง `CT-006-short-01-story_short.mp4` (`1S8WCrSeKFMjEvQxogExz-8Z4tRCo1u8g`) และ `step9-colorbars.mp4` (`1QZwfJRCF9B8JB5g-mKZXRGIOeZk-jqlN`) ไว้ในโฟลเดอร์ `1XgYSUDGsTwiqHwnDEIiAxEu_X-ANVtFO`
-  - **Google Sheets:** ลบแถว `CT-001`–`CT-004` ออกจาก `Content Queue` (แถวเดิม 2–5) และลบแถว `CT-001`, `CT-002`, `CT-004` ออกจาก `Logs` (แถวเดิม 2–4) แบบ atomic `batchUpdate` เรียงจากดัชนีมากไปน้อย
-  - **ตรวจ `Dashboard` & CLI:** สูตร `Dashboard` ยังสมบูรณ์ (`'Content Queue'!A2:A` / `'Content Queue'!L2:L`, ไม่มี `#REF!`, `งานทั้งหมด=3`, `DRAFT=1`, `PENDING=1`, `COMPLETED=1`), `Logs` เหลือเฉพาะ `CT-006` (`DELIVERY_VERIFIED`), และ `npm run jobs:list` แสดงเฉพาะ `CT-005` (`DRAFT`), `CT-006` (`COMPLETED`), `CT-007` (`PENDING`)
-  - **โค้ด/เทสต์:** ไม่ได้แก้ `src/` หรือ `tests/` (`"CT-004"` ใน `tests/` และ `SUNRISE_REFERENCE` ใช้เป็น mock ID/ค่าอ้างอิงออฟไลน์เท่านั้น)
+  - **Google Sheets:** ลบแถว `CT-001`–`CT-004` และ `CT-005` ออกจาก `Content Queue` (`CT-005` ลบแถว 2 แบบ atomic `batchUpdate`, ไม่มีแถวใน `Logs`) และลบแถว `CT-001`, `CT-002`, `CT-004` ออกจาก `Logs`
+  - **ตรวจ `Dashboard` & CLI:** สูตร `Dashboard` ยังสมบูรณ์ (`'Content Queue'!A2:A` / `'Content Queue'!L2:L`, ไม่มี `#REF!`, `งานทั้งหมด=2`, `DRAFT=0`, `PENDING=1`, `COMPLETED=1`), `Logs` เหลือเฉพาะ `CT-006` (`DELIVERY_VERIFIED`), และ `npm run jobs:list` แสดงเฉพาะ `CT-006` (`COMPLETED`, 100) และ `CT-007` (`PENDING`, 0)
+  - **โค้ด/เทสต์ & Git:** ไม่ได้แก้ `src/` หรือ `tests/` (`"CT-004"` ใน `tests/` และ `SUNRISE_REFERENCE` ใช้เป็น mock ID/ค่าอ้างอิงออฟไลน์เท่านั้น); การอัปเดตเอกสารรอบลบ `CT-005` commit และ push ขึ้น `origin/main` แล้ว
 - **ขั้นถัดไป:** รอเจ้าของสั่งเริ่มผลิต **`CT-007`** (`1920×1080`, 24 ฉาก, `BEDTIME_AOEDE_NATURAL_V1` + ดนตรีกล่อมนอน 6/8 + `--motion STATIC --no-ai-badge --ref manual/references/01-jaopui-girl-ref.png`, ประมาณการ ~`\$1.13`) ครับ
 
 ## Step 16 · ส่งมอบ `CT-006` v6 ขึ้น Google Drive แบบ private สำเร็จ (`COMPLETED`) · 22 ธันวาคม 2026
@@ -22,7 +22,7 @@
   - `story:deliver CT-006 --variant short-01 --approve-delivery --execute`: **`delivered: true`**, `action: "delivered"`, **`readbackVerified: true`**, `fileId: "1S8WCrSeKFMjEvQxogExz-8Z4tRCo1u8g"`, `Output_URL: https://drive.google.com/file/d/1S8WCrSeKFMjEvQxogExz-8Z4tRCo1u8g/view`, โฟลเดอร์ private `1XgYSUDGsTwiqHwnDEIiAxEu_X-ANVtFO` (`ownedByMe=true`, `shared=false`), อัปเดต `Status=COMPLETED`, `Progress=100`, `Output_URL` และเพิ่ม `Logs` `DELIVERY_VERIFIED` พร้อมจองบันทึกใน `.delivery-private/CT-006.json` (`SINGLE_MACHINE_LOCAL_LEDGER_ONLY`)
 - **ข้อห้าม/สถานะคลาวด์:** `CT-006` เป็น private และยังไม่เผยแพร่สาธารณะ **ห้ามอัปโหลดซ้ำหรือเขียนใบเสร็จซ้ำ**; `CT-004` ไม่ได้แตะ; `CT-007` ยังเป็น `PENDING` รอเจ้าของสั่งผลิต
 - **สถานะ Git:** เอกสารสรุปรอบส่งมอบ `CT-006` และการยกเลิก `CT-001`–`CT-004` รวม commit และ push ขึ้น `origin/main` ในรอบนี้แล้ว
-- **ขั้นถัดไป:** รอเจ้าของสั่งเริ่มผลิต **`CT-007`** (`1920×1080`, 24 ฉาก, `BEDTIME_AOEDE_NATURAL_V1` 4 ช่วง × 6 ฉาก + ดนตรีกล่อมนอน 6/8 + `--motion STATIC --no-ai-badge --ref manual/references/01-jaopui-girl-ref.png`, ประมาณการ ~`\$1.13`) หรือสั่ง commit/push เอกสารรอบนี้ครับ
+- **ขั้นถัดไป:** รอเจ้าของสั่งเริ่มผลิต **`CT-007`** (`1920×1080`, 24 ฉาก, `BEDTIME_AOEDE_NATURAL_V1` 4 ช่วง × 6 ฉาก + ดนตรีกล่อมนอน 6/8 + `--motion STATIC --no-ai-badge --ref manual/references/01-jaopui-girl-ref.png`, ประมาณการ ~`\$1.13`) ครับ
 
 ## Step 16 · เตรียม `CT-007` เป็นกระต่ายเด็กหญิง + `PENDING` (หยุดก่อนผลิต) · 22 ธันวาคม 2026
 

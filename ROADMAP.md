@@ -1,8 +1,8 @@
 # แผนพัฒนา AI Story Factory (Bedtime v2)
 
-## Step 16 · ยกเลิกและลบงานเก่า `CT-001`–`CT-004` · 22 ธันวาคม 2026
+## Step 16 · ยกเลิกและลบงานเก่า `CT-001`–`CT-005` · 22 ธันวาคม 2026
 
-ลบงานเก่า `CT-001`–`CT-004` ออกจาก Google Sheets (`Content Queue` และ `Logs`), ย้าย `CT-004-Sunrise.mp4` บน Google Drive ลงถังขยะ (`trashed: true`) และลบไฟล์ `CT-004` ในเครื่อง (`outputs/CT-004/` ~299 MB และไฟล์ `CT-004` ใน `.delivery-private/`) เรียบร้อยแล้ว (`Dashboard` formulas ปกติ, `Content Queue` เหลือ `CT-005` `DRAFT`, `CT-006` `COMPLETED`, `CT-007` `PENDING`) — commit และ push เอกสาร handover รอบ `CT-006` + การยกเลิก `CT-001`–`CT-004` ขึ้น `origin/main` แล้ว ขั้นถัดไปคือผลิต `CT-007` (`PENDING`, 24 ฉาก, 600s) เมื่อเจ้าของสั่งเริ่มครับ
+ลบงานเก่า `CT-001`–`CT-005` ออกจาก Google Sheets (`Content Queue` และ `Logs`), ย้าย `CT-004-Sunrise.mp4` บน Google Drive ลงถังขยะ (`trashed: true`) และลบไฟล์ `CT-004` ในเครื่อง (`outputs/CT-004/` ~299 MB และไฟล์ `CT-004` ใน `.delivery-private/`) เรียบร้อยแล้ว (`Dashboard` formulas ปกติ, `งานทั้งหมด=2`, `DRAFT=0`, `PENDING=1`, `COMPLETED=1`, `Content Queue` เหลือเฉพาะ `CT-006` `COMPLETED` และ `CT-007` `PENDING`) — เอกสารรอบลบ `CT-005` commit และ push ขึ้น `origin/main` แล้ว ขั้นถัดไปคือผลิต `CT-007` (`PENDING`, 24 ฉาก, 600s) เมื่อเจ้าของสั่งเริ่มครับ
 
 ## Step 16 · ส่งมอบ `CT-006` v6 สำเร็จ (`COMPLETED`, private Drive) · 22 ธันวาคม 2026
 
