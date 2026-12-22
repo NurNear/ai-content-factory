@@ -1,5 +1,11 @@
 # ประวัติการพัฒนา
 
+## Step 16 · อัปเกรดดนตรีกล่อมนอน (`storyMusic`) & `CT-006` v6 · 22 ธันวาคม 2026
+
+- อัปเกรด `storyMusic` (`src/render/music.ts`) เป็นเพลงกล่อมนอนต้นฉบับจังหวะ 6/8 ลูป 16 วินาทีไร้รอยต่อ (warm stereo breathing pad + soft felt piano rocking + music-box/celesta melody ครบทั้ง 6 `MusicMood` + 2-tap circular stereo hall echo + soft `tanh` saturation, `peak: 2800` / `-21.37 dBFS`, `rms: -29.79 dBFS`, `600s` สร้างใน `2.42s`; คง `music()` เดิมไม่แตะ)
+- เพิ่มเทสต์ sustained RMS และ seamless 16s loop wrap ใน `tests/story-render.test.ts` (31 tests)
+- เรนเดอร์ `CT-006` v6 ใหม่ด้วยไฟล์เสียง `Aoede` v5 + ภาพแคชเดิมทั้ง 7 ฉาก (`\$0.00` API cost) และ verify ออฟไลน์ `outputs/CT-006/CT-006-short-01-story_short.mp4` (`9,281,075` ไบต์, `1,372` เฟรม, `45.733s`, `-17.8 LUFS`, `LRA 2.4 LU`, True Peak `-4.6 dBFS`, `verified: true`, `receiptMatched: true`, SHA-256 `2f86abebb6811960ac681f7de5a4b3b232bc59b8518c17d2e93712b618a2a44e`) — ยังไม่ส่งมอบขึ้น Drive (`test_data=true`) และยังไม่แตะ `CT-007`
+
 ## Step 16 · บันทึกพรีเซ็ตเสียงหลัก `BEDTIME_AOEDE_NATURAL_V1` · 22 ธันวาคม 2026
 
 - เพิ่ม `VoicePresetSpec`, `BEDTIME_VOICE_PRESET` (`Aoede`, `gemini-2.5-flash-preview-tts`, `CONTINUOUS_PASS_SLICED`, ค่าตัดแบ่ง FFmpeg และค่า leveling `-16.0 dBFS`, อ้างอิงผลวัด `CT-006` v5), `buildBedtimeVoiceStylePrompt` และ `defaultVoicePreset` บน `STORY_BEDTIME`/`STORY_SHORT` ใน `src/presets/storybook.ts`

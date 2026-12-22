@@ -1,5 +1,20 @@
 # สถานะโครงการ ณ 22 ธันวาคม 2026
 
+## Step 16 · อัปเกรดดนตรีกล่อมนอน (`storyMusic`) & `CT-006` v6 · 22 ธันวาคม 2026
+
+- **ขอบเขต:** ปรับตามคำขอเจ้าของ ("เพิ่ม sound background แบบดนตรีกล่อมนอน") โดยอัปเกรด `storyMusic` ใน `src/render/music.ts` ให้เป็นเพลงกล่อมนอนต้นฉบับไร้ลิขสิทธิ์ 100% แบบ **6/8 ลูป 16 วินาทีไร้รอยต่อ** (คง `music()` เดิมและไม่เรียก API จริง) แล้วเรนเดอร์ `CT-006` v6 ใหม่โดยใช้เสียง `Aoede` v5 + ภาพแคชเดิมทั้ง 7 ฉาก (`\$0.00`)
+- **องค์ประกอบดนตรีกล่อมนอน (`src/render/music.ts`):**
+  1. Warm stereo breathing pad (4 บาร์ × 4s, raised-cosine overlap ไร้คลิก, detune `±0.18 Hz`, LFO 2 รอบต่อ 16s)
+  2. Soft felt piano จังหวะโยกกล่อม 6/8 (`[root, fifth, third, high, third, fifth]`)
+  3. Delicate music-box / celesta melody เหนือขึ้น 1 octave (ปรับตามทั้ง 6 `MusicMood`)
+  4. Seamless circular stereo hall echo (2-tap cross-channel `+0.33s`/`+0.67s`) + soft `tanh` saturation ก่อน normalize peak `2800`
+- **ผลวัดเสียงดนตรีดิบ (`WARM` 16s):** `peak: 2800` (`-21.37 dBFS`), `mean_volume: -29.8 dB` (อยู่ใต้เสียงพากย์ `-16 dBFS` ประมาณ `13.8 dB`), สร้างความยาว `600s` ได้ใน `2.42s`
+- **ผลรันจริง `CT-006` v6 (`\$0.00` API cost):**
+  - `story:render CT-006 --variant short-01 --no-ai-badge --accept-actual-timing --overwrite --execute`: สร้าง `outputs/CT-006/CT-006-short-01-story_short.mp4` (`9,281,075` ไบต์, `1080×1920`, `30 fps`, `1,372` เฟรม, วิดีโอ `45.733s`, เสียง `45.731s`, peak `-4.6 dB`, `decoded: true`, SHA-256 `2f86abebb6811960ac681f7de5a4b3b232bc59b8518c17d2e93712b618a2a44e`)
+  - `story:verify --variant short-01` (ออฟไลน์): `verified: true`, `receiptMatched: true`, `decoded: true`, `h264`/`aac`; `ebur128`: **`-17.8 LUFS`**, **`LRA 2.4 LU`**, True Peak **`-4.6 dBFS`**
+- **เทสต์ & สถานะ Git/คลาวด์:** เพิ่มเทสต์ RMS และ loop wrap ใน `tests/story-render.test.ts` (31 tests); `CT-006` ยังไม่ส่งมอบ (`Settings!test_data=true`, 14 ไฟล์ `PENDING_REVIEW`); `CT-007` ยังเป็น `DRAFT`; Git commit `ee05715` อยู่ในเครื่อง (ยังไม่ได้ push และยังไม่ได้ commit รอบ v6 นี้)
+- **ขั้นถัดไป:** รอเจ้าของฟัง `CT-006` v6 ยืนยันความดังและอารมณ์ดนตรีกล่อมนอนก่อนส่งมอบ `CT-006` หรือเริ่มผลิต `CT-007`
+
 ## Step 16 · บันทึกพรีเซ็ตเสียงหลัก `BEDTIME_AOEDE_NATURAL_V1` · 22 ธันวาคม 2026
 
 - **ขอบเขต:** เจ้าของอนุมัติเสียง **`CT-006` v5** ("เสียงโอเคแล้ว บันทึกรูปแบบเสียงไว้ด้วย จะได้ไม่ต้องแก้บ่อยๆ") จึงบันทึกรูปแบบเสียงเป็นพรีเซ็ตกลางที่นำกลับมาใช้ซ้ำได้ทั้งในโค้ดและเอกสาร (ไม่มีการเรียก Live API, ไม่เขียนคลาวด์, ไม่แก้ `.env`/`secrets/`/`CT-004`/`CT-006` MP4/`CT-007`)

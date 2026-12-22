@@ -1,5 +1,9 @@
 # แผนพัฒนา AI Story Factory (Bedtime v2)
 
+## Step 16 · อัปเกรดดนตรีกล่อมนอน (`storyMusic`) & `CT-006` v6 · 22 ธันวาคม 2026
+
+อัปเกรด `storyMusic` (`src/render/music.ts`) เป็นเพลงกล่อมนอน 6/8 ลูป 16 วินาทีไร้รอยต่อ (warm stereo pad + felt piano + music-box/celesta + hall echo, `-29.8 dBFS` RMS / `-21.37 dBFS` peak อยู่ใต้เสียงพากย์ ~`13.8 dB`) และเรนเดอร์ `CT-006` v6 (`\$0.00` API cost) ได้ `outputs/CT-006/CT-006-short-01-story_short.mp4` (`9,281,075` ไบต์, `-17.8 LUFS`, `LRA 2.4 LU`, True Peak `-4.6 dBFS`, `verified: true`, `receiptMatched: true`) รอเจ้าของฟังยืนยันความดังดนตรีก่อนส่งมอบ `CT-006` (`test_data=false`) หรือผลิต `CT-007`
+
 ## Step 16 · บันทึกพรีเซ็ตเสียงหลัก `BEDTIME_AOEDE_NATURAL_V1` · 22 ธันวาคม 2026
 
 เจ้าของอนุมัติเสียง **`CT-006` v5** แล้ว จึงบันทึกเป็น `BEDTIME_VOICE_PRESET` (`Aoede`, `CONTINUOUS_PASS_SLICED`, `-16.0 dBFS` leveling) ใน `src/presets/storybook.ts`, ตั้งเป็นค่าเริ่มต้นใน `src/config.ts`/`.env.example`/`src/cli.ts` (`--style-prompt` สูงสุด `800` ตัวอักษร) และบันทึกคู่มือเต็มใน `TTS_PROVIDERS.md`/`STORY_PRODUCTION.md` (ออฟไลน์เท่านั้น ไม่แก้ `.env` หรือคลาวด์) รอเจ้าของอนุมัติผลิต `CT-007` (10 นาที, 24 ฉาก) หรือส่งมอบ `CT-006` (`test_data=false`)

@@ -274,6 +274,33 @@ it("generates 600s storyMusic quickly with exact byte size", () => {
   expect(pcm.readInt16LE(pcm.length - 2)).toBe(0);
 });
 
+it("synthesizes audible sustained WARM bedtime lullaby with seamless 16s loop wrap", () => {
+  const pcm = storyMusic(32, "WARM");
+  const loopFrames = 16 * 48000;
+  // Measure RMS over the steady middle region [1s, 17s] (outside fade-in/out).
+  const startFrame = 1 * 48000;
+  const endFrame = 17 * 48000;
+  let sumSq = 0;
+  let count = 0;
+  for (let f = startFrame; f < endFrame; f++) {
+    const l = pcm.readInt16LE(f * 4);
+    const r = pcm.readInt16LE(f * 4 + 2);
+    sumSq += l * l + r * r;
+    count += 2;
+  }
+  const rms = Math.sqrt(sumSq / count);
+  expect(rms).toBeGreaterThanOrEqual(600);
+  expect(rms).toBeLessThanOrEqual(1600);
+
+  // Seamless wrap check at the 16s boundary (no large step/click).
+  const beforeL = pcm.readInt16LE((loopFrames - 1) * 4);
+  const afterL = pcm.readInt16LE(loopFrames * 4);
+  const beforeR = pcm.readInt16LE((loopFrames - 1) * 4 + 2);
+  const afterR = pcm.readInt16LE(loopFrames * 4 + 2);
+  expect(Math.abs(afterL - beforeL)).toBeLessThan(250);
+  expect(Math.abs(afterR - beforeR)).toBeLessThan(250);
+});
+
 it("creates valid offline PNG and WAV fixtures", () => {
   const png = createSolidPng(64, 36, [24, 34, 58]);
   expect(inspectImageBuffer(png)).toMatchObject({
