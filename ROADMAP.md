@@ -1,5 +1,9 @@
 # แผนพัฒนา AI Story Factory (Bedtime v2)
 
+## Step 16 · เตรียม `CT-007` พร้อมผลิต (`PENDING`, หยุดก่อนเรียก API) · 22 ธันวาคม 2026
+
+ปรับ `CT-007` (แถว 8, 24 ฉาก, 600s) เป็นกระต่ายเด็กหญิง (`เธอ`/`หนู`/`คะ`/`ค่ะ`, เว้นวรรค `เจ้าปุย `) พร้อมคำบรรยายชุดตรง `01-jaopui-girl-ref.png`, เปลี่ยนสถานะ `DRAFT → PENDING`, ผ่าน `jobs:validate CT-007` และคัดลอกภาพต้นแบบไว้ใน `.stories-private/CT-007/manual/references/` แล้ว **หยุดไว้ก่อนเริ่มเรียก Gemini API** รอเจ้าของสั่งผลิตในรอบถัดไป (คู่กับ `CT-006` v6 ที่ยังรอ `test_data=false` + ยืนยันสิทธิ์ 14 ไฟล์)
+
 ## Step 16 · อัปเกรดดนตรีกล่อมนอน (`storyMusic`) & `CT-006` v6 · 22 ธันวาคม 2026
 
 อัปเกรด `storyMusic` (`src/render/music.ts`) เป็นเพลงกล่อมนอน 6/8 ลูป 16 วินาทีไร้รอยต่อ (warm stereo pad + felt piano + music-box/celesta + hall echo, `-29.8 dBFS` RMS / `-21.37 dBFS` peak อยู่ใต้เสียงพากย์ ~`13.8 dB`) และเรนเดอร์ `CT-006` v6 (`\$0.00` API cost) ได้ `outputs/CT-006/CT-006-short-01-story_short.mp4` (`9,281,075` ไบต์, `-17.8 LUFS`, `LRA 2.4 LU`, True Peak `-4.6 dBFS`, `verified: true`, `receiptMatched: true`) รอเจ้าของฟังยืนยันความดังดนตรีก่อนส่งมอบ `CT-006` (`test_data=false`) หรือผลิต `CT-007`

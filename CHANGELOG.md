@@ -1,5 +1,10 @@
 # ประวัติการพัฒนา
 
+## Step 16 · เตรียม `CT-007` กระต่ายเด็กหญิง & `PENDING` · 22 ธันวาคม 2026
+
+- อัปเดต `CT-007` แถว 8 (24 ฉาก, 600s) ผ่าน `updateJobContent` (ไม่เขียน `Logs`, readback ผ่าน, `2026-12-22T13:37:32.178+07:00`) เป็นกระต่ายเด็กหญิง (`เธอ`/`หนู`/`แม่คะ`/`ค่ะ`/`นะคะ`, เว้นวรรค `เจ้าปุย `) และล็อกชุดในทุก `visualQuery` ให้ตรง `01-jaopui-girl-ref.png`
+- เปลี่ยนสถานะ `CT-007` `DRAFT → PENDING` (`2026-12-22T13:38:04.856+07:00`), ตรวจ `jobs:validate CT-007` (`valid: true`), และคัดลอก `.stories-private/CT-007/manual/references/01-jaopui-girl-ref.png` — หยุดทันทีก่อนเรียก Gemini API ตามคำสั่งเจ้าของ
+
 ## Step 16 · อัปเกรดดนตรีกล่อมนอน (`storyMusic`) & `CT-006` v6 · 22 ธันวาคม 2026
 
 - อัปเกรด `storyMusic` (`src/render/music.ts`) เป็นเพลงกล่อมนอนต้นฉบับจังหวะ 6/8 ลูป 16 วินาทีไร้รอยต่อ (warm stereo breathing pad + soft felt piano rocking + music-box/celesta melody ครบทั้ง 6 `MusicMood` + 2-tap circular stereo hall echo + soft `tanh` saturation, `peak: 2800` / `-21.37 dBFS`, `rms: -29.79 dBFS`, `600s` สร้างใน `2.42s`; คง `music()` เดิมไม่แตะ)
