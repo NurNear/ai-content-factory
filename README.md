@@ -1,8 +1,108 @@
-# AI Content Factory · Step 10
+# AI Story Factory · Step 16 (Pilot `CT-006` Local Verified)
 
-CLI สำหรับตรวจคิววิดีโอภาษาไทยแบบ MANUAL เท่านั้น เจ้าของตรวจงานและเรียกทีละคำสั่งเอง PENDING หมายถึงพร้อมให้ตรวจแผน ไม่มี polling, cron, worker, การเขียน Sheets/Logs, อัปโหลด หรือเผยแพร่
+CLI สำหรับผลิตนิทานก่อนนอนภาษาไทยพร้อมภาพประกอบ AI แบบ **MANUAL / ON-DEMAND** เท่านั้น Content หลักคือนิทานฉบับเต็ม **10 นาที (`STORY_BEDTIME`, 1920×1080)** คู่กับคลิปสั้นโปรโมต **45 วินาที (`STORY_SHORT`, 1080×1920)** ดูข้อกำหนดเต็มและแบบฟอร์มทดลอง 10 เรื่องได้ที่ [STORY_PRODUCTION.md](STORY_PRODUCTION.md) และ [AI_STORY_FACTORY_BEDTIME_24.md](AI_STORY_FACTORY_BEDTIME_24.md)
 
-## Moonlight Thai E
+เจ้าของตรวจงานและเรียกทีละคำสั่งเอง `PENDING` หมายถึงพร้อมให้ตรวจแผนเท่านั้น ไม่มี polling, cron, worker, การเขียน Sheets/Logs, อัปโหลด หรือเผยแพร่อัตโนมัติ งานและผลส่งมอบ CT-004 Sunrise จาก Step 10 เก็บเป็น Historical Reference (ห้าม rerender/reupload)
+
+## เปลี่ยนสถานะคิวแบบปลอดภัย (`jobs:set-status`)
+
+```sh
+# 1) ตรวจ dry-run (ค่าเริ่มต้น — อ่านอย่างเดียว)
+npm run jobs:set-status -- CT-xxx --status PENDING
+
+# 2) เปลี่ยนสถานะจริงใน Google Sheets (เฉพาะ DRAFT <-> PENDING ที่ Output_URL/Error_Message ว่าง)
+npm run jobs:set-status -- CT-xxx --status PENDING --execute
+```
+
+> ปกป้องงาน `COMPLETED`/CT-004/`APPROVED`/`PUBLISHED`, อัปเดตเฉพาะคอลัมน์ `Status` และ `Updated_At` (`+07:00`) และ **ไม่เขียน `Logs`** เพื่อกัน `RECEIPT_CONFLICT` ตอนส่งมอบ (`story:deliver`)
+
+## Step 15 · ส่งมอบและกู้คืนแบบตรวจสอบแล้ว (`story:deliver`)
+
+```sh
+# 1) ตรวจ preflight, สิทธิ์สื่อ, test_data=false และไฟล์ซ้ำบน Drive (dry-run เป็นค่าเริ่มต้น)
+npm run story:deliver -- CT-xxx
+
+# 2) ส่งมอบจริงขึ้น private Drive + บันทึก Sheets/Logs แบบ atomic + readback
+npm run story:deliver -- CT-xxx --execute --approve-delivery
+
+# 3) กู้คืนด้วยตนเองหากการเชื่อมต่อขาดหลังอัปโหลด (ไม่อัปโหลดซ้ำ)
+npm run story:deliver -- CT-xxx --reconcile
+npm run story:deliver -- CT-xxx --reconcile --execute --approve-delivery
+```
+
+> ข้อจำกัด: `localLedger` ป้องกันการจองซ้ำได้เฉพาะเครื่องและสำเนาโปรเจกต์เดียว (**Google Sheets อย่างเดียวไม่รับประกัน distributed lock**) และ `STORY_SHORT` ต้องใช้ `Job_ID` แยกเมื่อส่งมอบจริง
+
+## Step 14 · ผลิตและตรวจ MP4 ในเครื่อง (`story:prepare` → `story:verify`)
+
+```sh
+# 1) เตรียม Local Story Manifest จาก Gemini cache หรือไฟล์ manual fallback (dry-run เป็นค่าเริ่มต้น)
+npm run story:prepare -- CT-xxx --preset STORY_BEDTIME
+npm run story:prepare -- CT-xxx --preset STORY_BEDTIME|STORY_SHORT [--variant ID] [--motion STATIC|SLOW_ZOOM_IN|...] [--style-prompt TEXT] [--no-ai-badge] [--ref REL_PATH] [--execute]
+
+# 2) ตรวจ manifest เทียบกับคิวและ SHA-256 ของสื่อทุกชิ้น (read-only)
+npm run story:validate -- CT-xxx
+
+# 3) เรนเดอร์ preview (เช่น 2 ฉากแรก) หรือฉบับเต็ม local MP4 (dry-run เป็นค่าเริ่มต้น)
+npm run story:preview -- CT-xxx --max-scenes 2 --execute
+npm run story:render -- CT-xxx --execute
+
+# 4) ตรวจไฟล์ MP4 แบบออฟไลน์ล้วน (FFprobe + full decode + SHA-256 เทียบ receipt)
+npm run story:verify -- CT-xxx --preview
+npm run story:verify -- CT-xxx
+```
+
+หากเสียงพากย์จริงยาวกว่าแผน ระบบจะหยุดด้วย `AUDIO_OVERRUN_REQUIRES_APPROVAL` (ไม่ตัดเสียงอัตโนมัติ) ต้องให้เจ้าของตรวจแล้วจึงระบุ `--accept-actual-timing`
+
+## Google AI Pro Hybrid Workflow (Whisk + Flow + AI Studio)
+
+ดูคู่มือเต็มและ Prompt Template สำหรับโควตา 3 ก้อนของ Google AI Pro (NotebookLM/Gemini App, Whisk/Flow 1,000 credits/เดือน, AI Studio API \$10/เดือน) ได้ที่ [STORY_PRODUCTION.md](STORY_PRODUCTION.md#51-คู่มือ-google-ai-pro-gemini-pro-3-pool-production-playbook)
+
+- **Google Whisk (ภาพอ้างอิงตัวละคร):** วาง PNG/JPEG ใน `.stories-private/<Job_ID>/manual/references/` (สูงสุด 6 ภาพ) หรือส่งซ้ำด้วย `--ref <relativePath>` ทั้ง `story:assets` และ `story:prepare` จะใช้ `referenceHashes` ชุดเดียวกันเพื่อให้แคชตรงกัน
+- **Google Flow / Veo (คลิปวิดีโอเฉพาะฉากเปิด/คลิปสั้น):** วาง MP4 ใน `.stories-private/<Job_ID>/manual/videos/scene-<N>.mp4` คำสั่ง `story:assets` จะข้ามฉากนั้นอัตโนมัติ (ไม่เสียเครดิต API) และ `story:render` จะตัดต่อผสมกับภาพนิ่ง Ken Burns พร้อมปรับ fps/ขนาดและปิดเสียงเดิมของคลิป Flow ให้อัตโนมัติ (คงสิทธิ์ `PENDING_REVIEW` จนกว่าคนจะตรวจ)
+
+```sh
+npm run story:assets -- CT-xxx --preset STORY_BEDTIME --ref manual/references/hero.png
+npm run story:prepare -- CT-xxx --preset STORY_BEDTIME --ref manual/references/hero.png --execute
+```
+
+## Step 13 · สร้างเสียงและภาพผ่าน Google AI Studio (`story:audio`, `story:assets`)
+
+เพิ่มคีย์ของตนเองใน `.env` (ห้ามส่งในแชตหรือ commit): `GEMINI_API_KEY=...` (ค่าเริ่มต้นที่ปรับได้ตาม `.env.example`: `GEMINI_TTS_MODEL=gemini-2.5-flash-preview-tts`, `GEMINI_TTS_VOICE=Aoede`, `GEMINI_IMAGE_MODEL=gemini-2.5-flash-image`)
+
+- **พรีเซ็ตเสียงหลัก (`BEDTIME_AOEDE_NATURAL_V1`):** บันทึกไว้ใน [src/presets/storybook.ts](src/presets/storybook.ts) และ [TTS_PROVIDERS.md](TTS_PROVIDERS.md) — คำสั่ง `story:audio` และ `story:prepare` ใช้เสียง **`Aoede`** และ `perSceneStylePrompt` มาตรฐานให้อัตโนมัติ (หาก `.env` ในเครื่องยังระบุ `GEMINI_TTS_VOICE=Kore` อยู่ ให้เปลี่ยนเป็น `Aoede` หรือลบบรรทัดนั้นออก)
+- `--style-prompt` รองรับสูงสุด `800` ตัวอักษรสำหรับใส่คำอ่านเฉพาะเพิ่มเติม (เช่น `Pronunciation: เจ้าปุย = ปุย เสียงสามัญ`)
+
+```sh
+# ค่าเริ่มต้นเป็น dry-run (ไม่เรียก API, ไม่เสียเครดิต, ไม่พิมพ์บทเต็ม)
+npm run story:audio -- CT-xxx --preset STORY_BEDTIME [--style-prompt TEXT]
+npm run story:assets -- CT-xxx --preset STORY_BEDTIME
+
+# เรียก Google AI Studio จริงเฉพาะฉากที่ต้องการ (ต้องใส่ --execute และงานต้อง PENDING)
+npm run story:audio -- CT-xxx --preset STORY_BEDTIME [--style-prompt TEXT] --execute --scene 1
+npm run story:assets -- CT-xxx --preset STORY_BEDTIME --execute --scene 1
+```
+
+ไฟล์ที่ได้จะถูกแคชแยกฉากด้วย SHA-256 ใน `.stories-private/<Job_ID>/` พร้อมไฟล์ provenance `.json` (`rightsStatus: "PENDING_REVIEW"`, `humanReviewed: false`) หากรันซ้ำจะอ่านจาก cache โดยไม่เสียเครดิตซ้ำ คง Manual WAV / Local Image เป็นตัวสำรอง
+
+## Step 12 · ทดสอบตัดต่อออฟไลน์ (`render:story-fixture`)
+
+```sh
+npm run render:story-fixture -- --preset STORY_BEDTIME
+npm run render:story-fixture -- --preset STORY_SHORT
+```
+
+คำสั่งสร้างภาพนิ่งและเสียงจำลองใน `.stories-private/fixture-*/` แล้วเรนเดอร์ MP4 ด้วย `.tools/ffmpeg` (Zoom/Pan/Ken Burns, Crossfade/Fade/Cut, ซับไทย Style E + ป้าย AI และ BGM `WARM`) พร้อมตรวจ FFprobe และถอดรหัสเต็มไฟล์ ไม่โหลด `.env` ไม่ติดต่อ Google และไม่เสียเครดิต API
+
+## Step 11 · วางแผนนิทานแบบอ่านอย่างเดียว (`story:plan`)
+
+```sh
+npm run story:plan -- CT-xxx --preset STORY_BEDTIME
+npm run story:plan -- CT-xxx --preset STORY_SHORT --dry-run
+```
+
+คำสั่งอ่าน `Settings!A2:B` ครั้งเดียวต่อการเรียก คืน JSON `readOnly: true`, `productionEnabled: false`, `sourceFingerprint`, `sceneCount`, `plannedFrames`, `requestedProfile`, `configuredProfile`, `profileCompatible`, `warnings`, `blockers` และ `pendingChecks` โดย **ไม่พิมพ์บทเต็มหรือเสียงพากย์**, **ไม่สร้างไฟล์** และ **ไม่เขียน Google** (คำสั่ง `story:audio` ถึง `story:deliver` เปิดใช้งานแล้วใน Step 13–15 ด้านบนแบบ dry-run เป็นค่าเริ่มต้น; การผลิตนำร่องจริงยังรออนุมัติ Step 16)
+
+## ประวัติการอ้างอิง Step 10 · Moonlight Thai E
 
 เจ้าของเลือกรูปแบบ E เป็นมาตรฐานอ้างอิงของช่อง เปิดต้นแบบในเครื่องด้วย `open .tts-private/moonlight-step10/E/Moonlight-E.mp4` ยังไม่ได้เชื่อมเป็นพรีเซ็ต CLI
 

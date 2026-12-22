@@ -1,5 +1,95 @@
 # ประวัติการพัฒนา
 
+## Step 16 · บันทึกพรีเซ็ตเสียงหลัก `BEDTIME_AOEDE_NATURAL_V1` · 22 ธันวาคม 2026
+
+- เพิ่ม `VoicePresetSpec`, `BEDTIME_VOICE_PRESET` (`Aoede`, `gemini-2.5-flash-preview-tts`, `CONTINUOUS_PASS_SLICED`, ค่าตัดแบ่ง FFmpeg และค่า leveling `-16.0 dBFS`, อ้างอิงผลวัด `CT-006` v5), `buildBedtimeVoiceStylePrompt` และ `defaultVoicePreset` บน `STORY_BEDTIME`/`STORY_SHORT` ใน `src/presets/storybook.ts`
+- เปลี่ยนค่าเริ่มต้น `GEMINI_DEFAULT_TTS_VOICE` (`src/config.ts`) และ `GEMINI_TTS_VOICE` (`.env.example`) จาก `"Kore"` เป็น `"Aoede"` (ไม่แก้ `.env` จริง)
+- ปรับ `src/cli.ts` ให้ `story:audio` และ `story:prepare` ใช้ `BEDTIME_VOICE_PRESET.perSceneStylePrompt` อัตโนมัติเมื่อไม่ส่ง `--style-prompt` และขยายความยาว `--style-prompt` จาก `400` เป็น `800` ตัวอักษร (คง signature library เดิม)
+- เพิ่มเทสต์ใน `tests/story-manifest.test.ts`, `tests/story-gemini.test.ts`, `tests/jobs-status.test.ts` และอัปเดตเอกสาร `TTS_PROVIDERS.md`, `STORY_PRODUCTION.md`, `README.md`, `AGENTS.md`, `PROJECT_STATUS.md`, `ROADMAP.md`, `CHANGELOG.md` (ออฟไลน์ล้วน — ไม่เรียก API จริง, ไม่เขียนคลาวด์)
+
+## Step 16 Revision 4 · `CT-006` v5 (Single-Pass Continuous `Aoede` Narration) · 22 ธันวาคม 2026
+
+- ไม่มีการแก้ซอร์สโค้ด `src/` (ใช้ระบบ leveling ต่อฉากจาก v4 และ `--motion STATIC --no-ai-badge`)
+- พากย์เสียง **`Aoede`** แบบต่อเนื่องทั้งเรื่องรวดเดียว (`gemini-2.5-flash-preview-tts`, `82.291s` ดิบ) แล้วตัดแบ่งช่วงเงียบ ~`6.3–6.7s` ด้วย FFmpeg `atrim` + `asetpts=PTS-STARTPTS` + fade `15 ms` ลง `.stories-private/CT-006/manual/audio/scene-1..7.wav` (`45.731s` รวม; ส่วนต่างจังหวะพูดลดจาก `5.6 cps` เหลือ `2.3 cps`, RMS ดิบ `-17.70` ถึง `-14.12 dBFS`, gain `-1.88` ถึง `+1.70 dB`, ตรวจถอดข้อความทั้ง 7 ไฟล์ครบไม่ขาดคำ)
+- ประกอบ manifest (โหลด `MANUAL_WAV` 7/7 + ภาพแคชเดิม 7/7 \$0.00), เรนเดอร์ `--no-ai-badge --accept-actual-timing` และ verify ออฟไลน์ `outputs/CT-006/CT-006-short-01-story_short.mp4` (`9,281,481` ไบต์, `1,372` เฟรม, `45.733s`, `-17.9 LUFS`, `LRA 2.5 LU`, True Peak `-4.8 dBFS`, `verified: true`, `receiptMatched: true`, SHA-256 `b0c0042c94fdb51d50919e43347eb7bd264d0bf08da0ef01d676b4be4da12865`) — ยังไม่ส่งมอบขึ้น Drive และยังไม่แตะ `CT-007`
+
+## Step 16 Revision 3 · `CT-006` v4 (Steady `Aoede` & Per-Scene Loudness Leveling) · 22 ธันวาคม 2026
+
+- เพิ่ม `measureActiveSpeechRmsDbfs` และ `computeSceneGainDb` (`src/audio/wav.ts`) และเชื่อมการปรับความดังต่อฉากอัตโนมัติใน `src/render/graph.ts` / `src/render/story.ts` (เป้าหมาย `-16.0 dBFS`, clamp `[-6, +6] dB`, validation `[-12, 12] dB`); เพิ่มเทสต์ใน `tests/story-render.test.ts` (30 tests; รวม **25 ไฟล์ / 301 tests passed**)
+- สร้างเสียง `CT-006` ใหม่ด้วย **`Aoede`** พรอมป์คุมโทนสม่ำเสมอ (7/7 ฉาก, ภาพเดิมจากแคช \$0; ช่วงห่างความดังดิบลดจาก `5.2 dB` เหลือ `1.81 dB` และหลังปรับอยู่ที่ `-16.00` ถึง `-15.89 dBFS`), เรนเดอร์ `--motion STATIC --no-ai-badge --accept-actual-timing` และ verify ออฟไลน์ `outputs/CT-006/CT-006-short-01-story_short.mp4` (`9,841,357` ไบต์, `1,505` เฟรม, `50.167s`, `-17.6 LUFS`, `LRA 2.3 LU`, True Peak `-3.3 dBFS`, `verified: true`, `receiptMatched: true`) — ยังไม่ส่งมอบขึ้น Drive และยังไม่แตะ `CT-007`
+
+## Step 16 Revision 2 · `CT-006` v3 (`Aoede` Warm/Bright & `--no-ai-badge`) · 22 ธันวาคม 2026
+
+- เพิ่ม `--no-ai-badge` บน `story:prepare`, `story:preview`, `story:render` (`src/story/production.ts`, `src/cli.ts`) โดยคง default แสดงป้ายเดิมและคง `assetProvenance` ใน manifest ครบถ้วน; เพิ่มเทสต์ใน `tests/jobs-status.test.ts` (11 tests; รวม **25 ไฟล์ / 300 tests passed**)
+- สร้างเสียง `CT-006` ใหม่ด้วย **`Aoede`** โทนนุ่มนวล อบอุ่น สดใส (7/7 ฉาก, `49.077s` — เร็วกว่า v2 `5.64s`), ใช้ภาพ 9:16 จากแคชเดิม \$0, เรนเดอร์ `--motion STATIC --no-ai-badge --accept-actual-timing` และ verify ออฟไลน์ `outputs/CT-006/CT-006-short-01-story_short.mp4` (`9,428,670` ไบต์, `1,473` เฟรม, `49.1s`, peak `-3.9 dB`, `verified: true`, `receiptMatched: true`, ตรวจเฟรม t=5s ยืนยันไม่มีป้าย `ภาพจำลอง AI`) — ยังไม่ส่งมอบขึ้น Drive และยังไม่แตะ `CT-007`
+
+## Step 16 Revision · `CT-006` v2 (Character Ref, Girl Bunny, Pronunciation, STATIC) · 22 ธันวาคม 2026
+
+- เพิ่ม `--motion` บน `story:prepare` (`src/story/production.ts`, `src/cli.ts`), `--style-prompt` บน `story:audio` & `story:prepare`, และ `writeJobContent`/`updateJobContent` ใน `src/google/status.ts` (เฉพาะ `DRAFT`/`PENDING` ที่ `Output_URL`/`Error_Message` ว่าง, ไม่เขียน `Logs`, ตรวจ readback)
+- เพิ่ม unit tests ใน `tests/jobs-status.test.ts` (10 tests; รวม **25 ไฟล์ / 299 tests passed**)
+- ปรับ `CT-006` แถว 7 เป็นกระต่ายเด็กหญิง ("เจ้าปุย", ลงท้าย "คะ/ค่ะ"), สร้างภาพต้นแบบ `01-jaopui-girl-ref.png`, สร้างเสียง `Kore` + ภาพ 9:16 ใหม่ด้วย `--ref` และ `--style-prompt` ครบ 7/7 ฉาก, เรนเดอร์แบบ `--motion STATIC --accept-actual-timing` และ verify ออฟไลน์ `outputs/CT-006/CT-006-short-01-story_short.mp4` (`10,181,703` ไบต์, `54.733s`/`54.717s`, peak `-1.8 dB`, `verified: true`, `receiptMatched: true`) — ยังไม่ส่งมอบขึ้น Drive และยังไม่แตะ `CT-007`
+
+## Step 16 · Pilot `CT-006` Local Verified MP4 & `jobs:set-status` CLI · 21 ธันวาคม 2026
+
+- เพิ่ม `src/google/status.ts` และคำสั่ง CLI `jobs:set-status <Job_ID> --status PENDING|DRAFT [--dry-run|--execute]` (`src/cli.ts`, `package.json`) พร้อม strict guards (เฉพาะ `DRAFT ↔ PENDING`, `Output_URL`/`Error_Message` ว่าง, ป้องกัน CT-004/`COMPLETED`, atomic `batchUpdate` เฉพาะ `Status`/`Updated_At`, ไม่เขียน `Logs`, ตรวจ readback)
+- เพิ่ม `tests/jobs-status.test.ts` (7 tests) และ import check ใน `tests/import.test.ts` รวมผ่าน **25 ไฟล์ / 296 tests** แบบออฟไลน์
+- รันจริงสำหรับตอนนำร่อง **`CT-006`** (`STORY_SHORT`, "เจ้าปุยกับพระจันทร์สองดวง"): เปลี่ยนสถานะแถว 7 `DRAFT → PENDING`, สร้างเสียง Gemini TTS `Kore` (7/7 ฉาก) + ภาพ Gemini 9:16 (7/7 ฉาก), ประกอบ/ตรวจ manifest (`--variant short-01`), เรนเดอร์และ verify ออฟไลน์ `outputs/CT-006/CT-006-short-01-story_short.mp4` (`22,056,235` ไบต์, `1080×1920`, `30 fps`, `1,328` เฟรม, `44.267s`/`44.237s`, peak `-3.9 dB`, `verified: true`, `receiptMatched: true`) — ยังไม่ส่งมอบขึ้น Drive และยังไม่ผลิต `CT-007`
+
+## ปรับปรุง Master Spec `AI_STORY_FACTORY_BEDTIME_24.md` · 21 ธันวาคม 2026
+
+- อัปเดต `AI_STORY_FACTORY_BEDTIME_24.md` ทับฉบับเดิม (คงครบ 24 หัวข้อและกฎบังคับเดิมทั้งหมด) ให้สอดคล้องกับ **Google AI Pro 3-Pool Hybrid Workflow** (NotebookLM Story Bible, Gemini App Prompt Template, Google Whisk refs, Google Flow/Veo MP4, Google AI Studio API, local FFmpeg hybrid render) ใน `STORY_PRODUCTION.md` และสถานะจริง Step 11–15 + Hybrid
+- เก็บข้อความเก่าที่ค้างจาก Step 11 ใน `STORY_PRODUCTION.md` (หัวข้อ Preset, สถานะ Option A และ separate `Job_ID` ใน `story:deliver`) และ `README.md` (บรรทัด 88)
+- อัปเดตเอกสารส่งต่อ `AGENTS.md`, `ROADMAP.md`, `PROJECT_STATUS.md` และ `CHANGELOG.md` (ไม่มีการแก้ซอร์สโค้ด `src/`, `tests/`, `.env`, `secrets/`, `package.json` หรือข้อมูลคลาวด์; Step 16 ยังคงรออนุมัติ)
+
+## Google AI Pro Hybrid Workflow Integration · 21 ธันวาคม 2026
+
+- เพิ่ม `src/media/local-video.ts` (`importLocalVideo`, `probeLocalVideo`, `hasMp4Header`, `MAX_VIDEO_BYTES = 150 MB`) สำหรับตรวจสอบคลิป MP4 จาก Google Flow/Veo อย่างปลอดภัย
+- เพิ่ม `"video"` ใน `assetKindSchema` (`src/story/schema.ts`) โดยคง rights gate `PENDING_REVIEW` / `humanReviewed: false` ก่อนส่งมอบ
+- เพิ่ม `discoverReferenceImages` (`MAX_REFERENCE_IMAGES = 6`) ใน `src/media/gemini-image.ts` และ flag `--ref <relativePath>` ใน `src/cli.ts` (`story:assets`, `story:prepare`) เพื่อให้ `referenceHashes` ตรงกัน
+- ปรับ `src/story/media-service.ts` ให้ข้ามฉากที่มี `manual/videos/scene-<N>.mp4` หรือ `manual/images/scene-<N>.png|jpg` อัตโนมัติ (ประหยัดเครดิต AI Studio API)
+- ปรับ `src/render/graph.ts`, `src/render/story.ts` และ `src/story/production.ts` รองรับ hybrid video + image rendering (normalize fps/resolution, `-stream_loop -1 -i`, mute เสียงเดิมของคลิป Flow, `vid-<N>`, `aiLabeled: true`)
+- เพิ่มคู่มือ **Google AI Pro 3-Pool Production Playbook & Prompt Template** ใน `STORY_PRODUCTION.md` พร้อมอัปเดต `README.md`, `ARCHITECTURE.md`, `PROJECT_STATUS.md`, `ROADMAP.md`, `CHANGELOG.md`, `AGENTS.md`
+- เพิ่ม `tests/story-hybrid.test.ts` และอัปเดต `tests/import.test.ts` ผ่าน **24 ไฟล์ / 289 tests** แบบออฟไลน์ 100% (0 live API calls, 0 cloud writes) และคง `jobs:render` ไม่มี `--dry-run` ที่ exit `7`
+
+## Step 15 · Verified Delivery (`story:deliver`) · 21 ธันวาคม 2026
+
+- เพิ่ม `src/google/deliver.ts` (`DeliveryGateway`, `createGoogleDeliveryGateway`) ใช้ OAuth scopes เดิม (`spreadsheets`, `drive.file`), `retry: false`, ตรวจความเป็นส่วนตัวของโฟลเดอร์/ไฟล์, ค้นหาไฟล์ซ้ำแบบครบหน้า และเขียน `batchUpdate` เดียว
+- เพิ่ม `src/story/delivery-service.ts` (`deliverStoryJob`) พร้อม approval gate, `test_data=false`, rights & separate-short-`Job_ID` guards, local ledger reservation, reread, verified upload, readback และโหมดกู้คืน `--reconcile` (ไม่อัปโหลดซ้ำ)
+- เพิ่มคำสั่ง CLI `story:deliver` (`src/cli.ts`, `package.json`), เพิ่ม `tests/story-delivery.test.ts` และ import check ใน `tests/import.test.ts` รวมผ่าน **23 ไฟล์ / 286 tests** (0 live Google API calls, 0 cloud writes) และคง `jobs:render` ไม่มี `--dry-run` ที่ exit `7`
+
+## Step 14 · Local Story Production · 21 ธันวาคม 2026
+
+- เพิ่ม `verifyRenderedMp4` ใน `src/render/story.ts` (ตรวจ FFprobe, full decode, SHA-256 และ peak dB)
+- เพิ่ม `src/story/production.ts` (`discoverStoryAssets`, `prepareStoryManifest`, `validateLocalStory`, `renderLocalStoryJob`, `verifyLocalStoryOutput`) รองรับทั้ง Gemini cache และ manual fallback พร้อม overrun approval guard และ local render receipt
+- เพิ่มคำสั่ง CLI `story:prepare`, `story:validate`, `story:preview`, `story:render` (dry-run เป็นค่าเริ่มต้น) และ `story:verify` (ออฟไลน์ล้วน) ใน `src/cli.ts` และ `package.json`
+- เพิ่ม `tests/story-production.test.ts` (3 tests รวม E2E FFmpeg/FFprobe จริง 16:9 และ 9:16), import check ใน `tests/import.test.ts` และอัปเดต `tests/story-gemini.test.ts` รวมผ่าน **22 ไฟล์ / 282 tests** (0 live API calls, 0 cloud writes) และคง `jobs:render` ไม่มี `--dry-run` ที่ exit `7`
+
+## Step 13 · Google AI Studio Integration (Gemini TTS + Gemini Image) · 21 ธันวาคม 2026
+
+- เพิ่ม `geminiConfig`/`geminiDefaults` (`src/config.ts`) และตัวอย่างชื่อคีย์ว่างใน `.env.example` (ไม่มีคีย์จริง)
+- เพิ่ม `src/google/gemini-http.ts` (`postGeminiJson`, header `x-goog-api-key`, zero auto-retry, sanitized errors)
+- เพิ่ม `src/audio/gemini-tts.ts` (`createGeminiTts`, `wrapPcm16ToWav`, `synthesizeSceneAudioCached`, `estimateGeminiTtsCostUsd`) และ `src/media/gemini-image.ts` (`createGeminiImageProvider`, `buildCharacterConsistencyPrompt`, `loadVerifiedReferenceImage`, `generateSceneImageCached`, `estimateGeminiImageCostUsd`)
+- เพิ่ม `src/story/media-service.ts` และคำสั่ง CLI `story:audio` / `story:assets` (dry-run เป็นค่าเริ่มต้น, ต้องใส่ `--execute` อย่างชัดเจน, รองรับ `--scene <id>`) ใน `src/cli.ts` และ `package.json`
+- เพิ่ม `tests/story-gemini.test.ts` (6 test suites) และ import check ใน `tests/import.test.ts` รวมผ่าน **21 ไฟล์ / 279 tests** (0 live API calls) และคง `jobs:render` ไม่มี `--dry-run` ที่ exit `7`
+
+## Step 12 · Local Story Rendering (Offline FFmpeg Engine) · 21 ธันวาคม 2026
+
+- เพิ่ม `storyTimeline` (dynamic N-scene, preserve pause, no narration trim) ใน `src/render/timeline.ts`
+- เพิ่ม `imageMotionFilter` (8 enum motion effects, focal crop, no raw filter) ใน `src/render/image-motion.ts`
+- ขยาย `src/media/captions.ts` รองรับ `maxGraphemesPerLine` และ `reviewedCues`, ขยาย `src/render/overlay.ts` (`storyOverlay` Style E + AI badge), ขยาย `src/render/music.ts` (`storyMusic` 6 moods, seamless loop-tiled), ขยาย `src/render/graph.ts` (`storyGraph` N ฉาก, `PER_SCENE_WAV`/`SINGLE_WAV`, SFX)
+- เพิ่ม `src/render/story.ts` และคำสั่งออฟไลน์ `render:story-fixture [--preset STORY_BEDTIME|STORY_SHORT]` ใน `src/cli.ts`/`package.json`
+- เพิ่ม `tests/story-render.test.ts` (29 tests) และ import check ใน `tests/import.test.ts` รวมผ่าน **20 ไฟล์ / 273 tests**
+- ยืนยันเรนเดอร์ออฟไลน์จริงผ่านทั้ง `STORY_BEDTIME` (`1920×1080`, 180 เฟรม, 6s, `273,430` ไบต์, `-14 dB`, decoded) และ `STORY_SHORT` (`1080×1920`, 180 เฟรม, 6s, `293,355` ไบต์, `-14 dB`, decoded) และคง `jobs:render` ไม่มี `--dry-run` ที่ exit `7`
+
+## Step 11 · AI Story Factory (Bedtime v2) Foundation · 21 ธันวาคม 2026
+
+- เปลี่ยนทิศทางเอกสารและโครงสร้างเป็น **AI Story Factory** (Bedtime v2) ตาม [AI_STORY_FACTORY_BEDTIME_24.md](AI_STORY_FACTORY_BEDTIME_24.md) โดยคง CT-004 Sunrise และหลักฐาน Step 1–10 ไว้ครบถ้วน
+- เพิ่ม `src/presets/storybook.ts` (`STORY_BEDTIME` 1920×1080 / 600s, `STORY_SHORT` 1080×1920 / 45s, `SUNRISE_REFERENCE`)
+- เพิ่ม `src/story/{schema,characters,storyboard,manifest,service}.ts` รองรับ versioned manifest v2.0, deterministic SHA-256 fingerprint, character profile, frame budget, path containment และ read-only `planStoryJob`
+- เพิ่ม `src/media/{local-image,image-provider}.ts`, `src/audio/import.ts` และขยาย `src/audio/wav.ts` (`inspectWav`) แบบไม่ทำลาย `measureWav` เดิม และขยาย `src/render/quality.ts` ให้รับ `profile`
+- เพิ่มคำสั่ง read-only `story:plan` (`src/cli.ts`, `src/jobs.ts`, `package.json`), เพิ่ม `.stories-private/` ใน `.gitignore`, เพิ่ม `STORY_PRODUCTION.md` พร้อมแบบฟอร์มทดลอง 10 ตอนแบบ Manual และเพิ่ม offline tests 43 รายการ (รวม **19 ไฟล์ / 244 tests ผ่าน**)
+- ไม่ติดต่อ Google, ไม่ใช้ Paid API, ไม่เรนเดอร์จริง, คง `jobs:render` ไม่มี `--dry-run` ที่ exit 7 และเปลี่ยน `"name"` ใน `package.json` และ `package-lock.json` เป็น `ai-story-factory` ตามที่เจ้าของอนุมัติ (ไม่เปลี่ยนชื่อโฟลเดอร์, Git remote, GitHub repo, Spreadsheet ID/title, Drive folder หรือ Job ID)
+
 ## การปิดงานทุกครั้ง · 17 ธันวาคม 2026
 
 เจ้าของกำหนดให้ตรวจและปรับทุกไฟล์ที่เกี่ยวข้องก่อนส่งมอบ รวมงานบางส่วนและงานที่ติดขัด บันทึกใน AGENTS.md, PROJECT_STATUS.md, CHANGELOG.md และ ROADMAP.md แล้ว รอบนี้เปลี่ยนเฉพาะเอกสาร Step 10 เสร็จแล้ว ยังรออนุมัติ Step 11 ตรวจด้วย `git diff --check` และ `npm run typecheck && npm run lint && npm test && npm run build && npm run format:check` ผ่านทุกขั้น รวม 201 tests

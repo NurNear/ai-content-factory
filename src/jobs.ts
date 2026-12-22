@@ -2,6 +2,8 @@ import type { connect } from "./google/read.js";
 import { parseJob, status } from "./domain.js";
 import { fail } from "./errors.js";
 import { plan, warnings } from "./pipeline.js";
+import { storyPresetSchema } from "./presets/storybook.js";
+import { planStoryJob } from "./story/service.js";
 type Readers = Awaited<ReturnType<typeof connect>>;
 export async function run(
   api: Readers,
@@ -9,11 +11,14 @@ export async function run(
   key?: string,
   filter?: string,
 ) {
-  if (
+  if (command === "story:plan") {
+    if (!storyPresetSchema.safeParse(filter).success) fail("USAGE", 2);
+  } else if (
     filter !== undefined &&
     (command !== "jobs:list" || !status.safeParse(filter).success)
-  )
+  ) {
     fail("USAGE", 2);
+  }
   const tabs = await api.tabs();
   const rows = await api.jobs();
   const list = rows.map((r) => r.info);
@@ -39,6 +44,15 @@ export async function run(
   if (!item) fail("NOT_FOUND", 3);
   const job = parseJob(item.raw);
   switch (command) {
+    case "story:plan": {
+      const { config, testData } = await api.reviewSettings();
+      return planStoryJob({
+        job,
+        config,
+        testData,
+        preset: storyPresetSchema.parse(filter),
+      });
+    }
     case "jobs:review": {
       const { config, testData } = await api.reviewSettings();
       const { captions } = await import("./media/captions.js");

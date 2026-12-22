@@ -24,22 +24,47 @@ const report = z.object({
     )
     .length(2),
 });
-export function checkOutput(input: unknown, seconds: number) {
+export interface OutputVideoProfile {
+  readonly width: number;
+  readonly height: number;
+  readonly fps: number;
+}
+const defaultVideoProfile: OutputVideoProfile = {
+  width: 1080,
+  height: 1920,
+  fps: 30,
+};
+export function checkOutput(
+  input: unknown,
+  seconds: number,
+  profile: OutputVideoProfile = defaultVideoProfile,
+) {
   const parsed = report.safeParse(input);
-  if (!parsed.success || !Number.isFinite(seconds) || seconds <= 0)
+  if (
+    !parsed.success ||
+    !Number.isFinite(seconds) ||
+    seconds <= 0 ||
+    !Number.isInteger(profile.width) ||
+    profile.width <= 0 ||
+    !Number.isInteger(profile.height) ||
+    profile.height <= 0 ||
+    !Number.isInteger(profile.fps) ||
+    profile.fps <= 0
+  )
     fail("INVALID_MEDIA_REPORT", 10);
   const { format, streams } = parsed.data;
   const video = streams.find((s) => s.codec_type === "video");
   const audio = streams.find((s) => s.codec_type === "audio");
+  const expectedFrames = Math.ceil(Number(seconds.toFixed(6)) * profile.fps);
   if (
     !format.format_name.split(",").includes("mp4") ||
     video?.codec_name !== "h264" ||
-    video.width !== 1080 ||
-    video.height !== 1920 ||
-    video.avg_frame_rate !== "30/1" ||
+    video.width !== profile.width ||
+    video.height !== profile.height ||
+    video.avg_frame_rate !== `${profile.fps}/1` ||
     video.pix_fmt !== "yuv420p" ||
     video.sample_aspect_ratio !== "1:1" ||
-    video.nb_frames !== Math.ceil(seconds * 30)
+    video.nb_frames !== expectedFrames
   )
     fail("INVALID_VIDEO_OUTPUT", 10);
   if (
@@ -54,7 +79,7 @@ export function checkOutput(input: unknown, seconds: number) {
     width: video.width,
     height: video.height,
     frames: video.nb_frames,
-    fps: 30,
+    fps: profile.fps,
     video: video.codec_name,
     audio: audio.codec_name,
     seconds: format.duration,

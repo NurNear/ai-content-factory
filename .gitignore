@@ -16,3 +16,4 @@ logs/
 /.delivery-private/
 
 /env.text
+.stories-private/

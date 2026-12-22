@@ -51,3 +51,118 @@ export function music(seconds: number) {
   }
   return pcm;
 }
+
+import { fail } from "../errors.js";
+import { musicMoodSchema, type MusicMood } from "../story/schema.js";
+
+const MOOD_CHORDS: Readonly<
+  Record<MusicMood, readonly (readonly [number, number, number, number])[]>
+> = {
+  WARM: [
+    [50, 57, 62, 66],
+    [47, 54, 59, 62],
+    [43, 50, 59, 66],
+    [45, 52, 57, 64],
+  ],
+  HAPPY: [
+    [48, 55, 60, 64],
+    [43, 50, 55, 59],
+    [45, 52, 57, 60],
+    [41, 48, 53, 57],
+  ],
+  SAD: [
+    [45, 52, 57, 60],
+    [41, 48, 53, 57],
+    [48, 55, 60, 64],
+    [43, 50, 55, 59],
+  ],
+  MYSTERIOUS: [
+    [45, 52, 56, 59],
+    [43, 50, 54, 59],
+    [41, 48, 52, 57],
+    [40, 47, 52, 56],
+  ],
+  ADVENTURE: [
+    [50, 57, 62, 69],
+    [48, 55, 60, 67],
+    [43, 50, 59, 62],
+    [45, 52, 57, 64],
+  ],
+  EMOTIONAL: [
+    [48, 55, 60, 64],
+    [45, 52, 57, 60],
+    [41, 48, 53, 60],
+    [43, 50, 55, 62],
+  ],
+};
+
+// Synthesizes a seamless 8s soft piano/ambient loop and tiles it to exact length.
+export function storyMusic(seconds: number, mood: MusicMood = "WARM"): Buffer {
+  if (!Number.isFinite(seconds) || seconds <= 0) {
+    fail("INVALID_MUSIC_DURATION", 10);
+  }
+  const parsedMood = musicMoodSchema.safeParse(mood);
+  if (!parsedMood.success) fail("INVALID_MUSIC_MOOD", 10);
+
+  const rate = 48000;
+  const loopSeconds = 8;
+  const loopFrames = loopSeconds * rate;
+  const left = new Float64Array(loopFrames);
+  const right = new Float64Array(loopFrames);
+  const chords = MOOD_CHORDS[parsedMood.data];
+
+  for (let c = 0; c < chords.length; c++) {
+    const chordStart = c * 2;
+    const notes = chords[c];
+    for (let n = 0; n < notes.length; n++) {
+      const midi = notes[n];
+      const hz = 440 * 2 ** ((midi - 69) / 12);
+      const offset = Math.round((chordStart + n * 0.16) * rate);
+      const gain = n === 0 ? 0.28 : 0.16;
+      const pan = n === 0 ? 0 : (n % 2 === 0 ? 1 : -1) * 0.2;
+      for (let i = 0; i < Math.round(1.95 * rate); i++) {
+        const idx = (offset + i) % loopFrames;
+        const t = i / rate;
+        const phase = 2 * Math.PI * hz * t;
+        const env = (1 - Math.exp(-t * 14)) * Math.exp(-t * 1.45);
+        const s =
+          gain *
+          env *
+          (Math.sin(phase) +
+            0.14 * Math.sin(2.002 * phase) +
+            0.04 * Math.sin(3.005 * phase));
+        left[idx] += s * (1 - pan);
+        right[idx] += s * (1 + pan);
+      }
+    }
+  }
+
+  let loopPeak = 0;
+  for (let i = 0; i < loopFrames; i++) {
+    const a = Math.abs(left[i]);
+    const b = Math.abs(right[i]);
+    if (a > loopPeak) loopPeak = a;
+    if (b > loopPeak) loopPeak = b;
+  }
+  const scale = loopPeak > 0 ? 2100 / loopPeak : 0;
+
+  const totalFrames = Math.ceil(Number(seconds.toFixed(6)) * rate);
+  const pcm = Buffer.alloc(totalFrames * 4);
+  const fadeInSeconds = Math.min(0.6, seconds * 0.15);
+  const fadeOutSeconds = Math.min(3.0, seconds * 0.25);
+
+  for (let i = 0; i < totalFrames; i++) {
+    const t = i / rate;
+    const isLast = i === totalFrames - 1;
+    const fade = isLast
+      ? 0
+      : Math.max(
+          0,
+          Math.min(1, t / fadeInSeconds, (seconds - t) / fadeOutSeconds),
+        );
+    const loopIdx = i % loopFrames;
+    pcm.writeInt16LE(Math.round(left[loopIdx] * fade * scale), i * 4);
+    pcm.writeInt16LE(Math.round(right[loopIdx] * fade * scale), i * 4 + 2);
+  }
+  return pcm;
+}

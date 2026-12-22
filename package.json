@@ -1,7 +1,7 @@
 {
-  "name": "ai-content-factory",
+  "name": "ai-story-factory",
   "version": "1.0.0",
-  "description": "",
+  "description": "AI Story Factory — manual on-demand Thai bedtime story video production CLI",
   "scripts": {
     "cli": "node --import tsx src/main.ts",
     "typecheck": "tsc -p tsconfig.test.json",
@@ -15,6 +15,15 @@
     "tts:demo": "node --import tsx src/main.ts tts:demo",
     "auth:login": "node --import tsx src/main.ts auth:login",
     "delivery:check": "node --import tsx src/main.ts delivery:check",
+    "story:plan": "node --import tsx src/main.ts story:plan",
+    "story:audio": "node --import tsx src/main.ts story:audio",
+    "story:assets": "node --import tsx src/main.ts story:assets",
+    "story:prepare": "node --import tsx src/main.ts story:prepare",
+    "story:validate": "node --import tsx src/main.ts story:validate",
+    "story:preview": "node --import tsx src/main.ts story:preview",
+    "story:render": "node --import tsx src/main.ts story:render",
+    "story:verify": "node --import tsx src/main.ts story:verify",
+    "story:deliver": "node --import tsx src/main.ts story:deliver",
     "drive:setup": "node --import tsx src/main.ts drive:setup",
     "drive:check": "node --import tsx src/main.ts drive:check",
     "auth:test": "node --import tsx src/main.ts auth:test",
@@ -23,8 +32,10 @@
     "jobs:review": "node --import tsx src/main.ts jobs:review",
     "jobs:validate": "node --import tsx src/main.ts jobs:validate",
     "jobs:status": "node --import tsx src/main.ts jobs:status",
+    "jobs:set-status": "node --import tsx src/main.ts jobs:set-status",
     "jobs:render": "node --import tsx src/main.ts jobs:render",
-    "render:demo": "node --import tsx src/main.ts render:demo"
+    "render:demo": "node --import tsx src/main.ts render:demo",
+    "render:story-fixture": "node --import tsx src/main.ts render:story-fixture"
   },
   "keywords": [],
   "author": "",

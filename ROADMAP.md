@@ -1,4 +1,70 @@
-# แผนพัฒนา AI Content Factory
+# แผนพัฒนา AI Story Factory (Bedtime v2)
+
+## Step 16 · บันทึกพรีเซ็ตเสียงหลัก `BEDTIME_AOEDE_NATURAL_V1` · 22 ธันวาคม 2026
+
+เจ้าของอนุมัติเสียง **`CT-006` v5** แล้ว จึงบันทึกเป็น `BEDTIME_VOICE_PRESET` (`Aoede`, `CONTINUOUS_PASS_SLICED`, `-16.0 dBFS` leveling) ใน `src/presets/storybook.ts`, ตั้งเป็นค่าเริ่มต้นใน `src/config.ts`/`.env.example`/`src/cli.ts` (`--style-prompt` สูงสุด `800` ตัวอักษร) และบันทึกคู่มือเต็มใน `TTS_PROVIDERS.md`/`STORY_PRODUCTION.md` (ออฟไลน์เท่านั้น ไม่แก้ `.env` หรือคลาวด์) รอเจ้าของอนุมัติผลิต `CT-007` (10 นาที, 24 ฉาก) หรือส่งมอบ `CT-006` (`test_data=false`)
+
+## Step 16 · Pilot Story (กำลังดำเนินการ — `CT-006` v5 Local Verified MP4) · 22 ธันวาคม 2026
+
+พากย์ `CT-006` v5 ด้วย **`Aoede` แบบต่อเนื่องรวดเดียวทั้งเรื่อง** แล้วตัดแบ่งช่วงเงียบเป็น 7 ฉาก (`manual/audio/scene-1..7.wav`, ใช้ภาพแคชเดิม 7/7 \$0) ทำให้จังหวะพูด (`cps`) สม่ำเสมอขึ้นจากส่วนต่าง `5.6` เหลือ `2.3 cps` และความยาวลงตัวที่ `45.733s` ได้ `outputs/CT-006/CT-006-short-01-story_short.mp4` (`9,281,481` ไบต์, `-17.9 LUFS`, `LRA 2.5 LU`, True Peak `-4.8 dBFS`, `verified: true`, `receiptMatched: true`) รอเจ้าของฟังยืนยันก่อนอนุมัติ `CT-007` (10 นาที; แนะนำพากย์ต่อเนื่องเป็นช่วง) และส่งมอบขึ้น Drive (`test_data=false`)
+
+## Step 16 · Pilot Story (กำลังดำเนินการ — `CT-006` v4 Local Verified MP4) · 22 ธันวาคม 2026
+
+เพิ่มระบบปรับความดังต่อฉากอัตโนมัติ (Active-Speech RMS leveling เป้าหมาย `-16.0 dBFS`; ผ่านออฟไลน์ **25 ไฟล์ / 301 tests**) และผลิต `CT-006` v4 ด้วย **`Aoede`** คุมโทนสม่ำเสมอ (ภาพจากแคชเดิม \$0) ได้ `outputs/CT-006/CT-006-short-01-story_short.mp4` (`9,841,357` ไบต์, `50.167s`, `-17.6 LUFS`, `LRA 2.3 LU`, True Peak `-3.3 dBFS`, `verified: true`, `receiptMatched: true`) รอเจ้าของตรวจฟังก่อนอนุมัติ `CT-007` (10 นาที) และส่งมอบขึ้น Drive (`test_data=false`)
+
+## Step 16 · Pilot Story (กำลังดำเนินการ — `CT-006` v3 Local Verified MP4) · 22 ธันวาคม 2026
+
+เพิ่ม `--no-ai-badge` (`src/story/production.ts`, `src/cli.ts`; ผ่านออฟไลน์ **25 ไฟล์ / 300 tests**) และผลิต `CT-006` v3 ด้วยเสียง **`Aoede`** โทนนุ่มนวล อบอุ่น สดใส (ใช้ภาพจากแคชเดิม \$0) แบบ `--motion STATIC --no-ai-badge` ได้ `outputs/CT-006/CT-006-short-01-story_short.mp4` (`9,428,670` ไบต์, `49.1s`, peak `-3.9 dB`, `verified: true`, `receiptMatched: true`) รอเจ้าของตรวจฟังเสียงก่อนอนุมัติ `CT-007` (10 นาที) และส่งมอบขึ้น Drive (`test_data=false`)
+
+## Step 16 · Pilot Story (กำลังดำเนินการ — `CT-006` v2 Local Verified MP4) · 22 ธันวาคม 2026
+
+ปรับ `CT-006` ตามฟีดแบ็กเจ้าของ (กระต่ายเด็กหญิง + คะ/ค่ะ, `--style-prompt` แก้เสียง "เจ้าปุย", `--ref` ภาพต้นแบบล็อกชุดทั้ง 7 ฉาก, `--motion STATIC` ปิดภาพสั่น; เพิ่ม `updateJobContent` และ `--motion`/`--style-prompt` ผ่านออฟไลน์ **25 ไฟล์ / 299 tests**) ได้ `outputs/CT-006/CT-006-short-01-story_short.mp4` (`10,181,703` ไบต์, `54.733s`, peak `-1.8 dB`, `verified: true`, `receiptMatched: true`) รอเจ้าของตรวจคลิปก่อนอนุมัติ `CT-007` (10 นาที) และส่งมอบขึ้น Drive (`test_data=false`)
+
+## Step 16 · Pilot Story (กำลังดำเนินการ — `CT-006` Local Verified MP4) · 21 ธันวาคม 2026
+
+เพิ่ม `jobs:set-status` (`src/google/status.ts`) เพื่อสลับสถานะ `DRAFT ↔ PENDING` แบบปลอดภัย (ผ่านออฟไลน์ **25 ไฟล์ / 296 tests**) และผลิตตอนนำร่อง **`CT-006`** (`STORY_SHORT`, 45s, 7 ฉาก) จนได้ `outputs/CT-006/CT-006-short-01-story_short.mp4` (`22,056,235` ไบต์, `44.267s`, peak `-3.9 dB`, `verified: true`, `receiptMatched: true`) รอเจ้าของตรวจคลิปและสิทธิ์สื่อก่อนอนุมัติผลิต `CT-007` (10 นาที) และส่งมอบขึ้น Drive (`test_data=false`)
+
+## ปรับปรุงเอกสาร Master Spec · 21 ธันวาคม 2026
+
+ปรับ [AI_STORY_FACTORY_BEDTIME_24.md](AI_STORY_FACTORY_BEDTIME_24.md) ทับฉบับเดิม (คงครบ 24 ข้อ) ให้ตรงกับ **Google AI Pro 3-Pool Hybrid Workflow** และคู่มือเขียนนิทานใน [STORY_PRODUCTION.md](STORY_PRODUCTION.md) รวมถึงสถานะจริง Step 11–15 + Hybrid พร้อมเก็บข้อความเก่าจาก Step 11 ใน `STORY_PRODUCTION.md` และ `README.md` (ไม่มีการแก้โค้ดหรือคลาวด์) **ยังหยุดรออนุมัติ Step 16 (Pilot Story)**
+
+## Google AI Pro Hybrid Workflow Integration สำเร็จ 21 ธันวาคม 2026
+
+ปรับใช้โควตาฟรี 3 ก้อนของแพ็ก **Google AI Pro (Gemini Pro)** เข้ากับ pipeline โดยเพิ่ม `src/media/local-video.ts` (ตรวจ MP4 จาก Google Flow), `discoverReferenceImages` (ภาพอ้างอิงตัวละครจาก Google Whisk สูงสุด 6 ภาพผ่าน `manual/references/` หรือ `--ref`), การข้ามฉาก manual ใน `story:assets` เพื่อประหยัดเครดิต API \$10/เดือน, hybrid video+image rendering ใน FFmpeg (`src/render/graph.ts`, `src/render/story.ts`) และคู่มือ/Prompt Template ใน `STORY_PRODUCTION.md` ผ่าน **24 ไฟล์ / 289 tests** แบบออฟไลน์ 100% **ยังหยุดรออนุมัติ Step 16 (Pilot Story)**
+
+## Step 15 · Verified Delivery สำเร็จ 21 ธันวาคม 2026
+
+เพิ่ม `src/google/deliver.ts`, `src/story/delivery-service.ts` และคำสั่ง CLI `story:deliver` (dry-run เป็นค่าเริ่มต้น, บังคับ `--approve-delivery`, `test_data=false`, rights & separate-short-`Job_ID` guards, local ledger reservation, private Drive upload, SHA-256/size verification, atomic Sheets/Logs `batchUpdate`, readback และ manual `--reconcile`) ผ่าน **23 ไฟล์ / 286 tests** แบบออฟไลน์ 100% **หยุดรออนุมัติ Step 16 (Pilot Story)**
+
+## Step 14 · Local Story Production สำเร็จ 21 ธันวาคม 2026
+
+เพิ่ม `src/story/production.ts`, `verifyRenderedMp4` (`src/render/story.ts`) และคำสั่ง CLI `story:prepare`, `story:validate`, `story:preview`, `story:render`, `story:verify` (dry-run เป็นค่าเริ่มต้น, รองรับ cached Gemini + manual fallback, overrun approval guard, local render receipt) ผ่าน **22 ไฟล์ / 282 tests** รวมการทดสอบ FFmpeg/FFprobe end-to-end จริงทั้ง `1920×1080` และ `1080×1920` โดยไม่เรียก Live API หรือเขียนคลาวด์ **หยุดรออนุมัติ Step 15 (Verified Delivery)**
+
+## Step 13 · Google AI Studio Integration สำเร็จ 21 ธันวาคม 2026
+
+เชื่อม Google AI Studio (**Gemini TTS + Gemini Image**) พร้อม `x-goog-api-key` header, per-scene SHA-256 cache, character reference support, provenance logging, dry-run default (`story:audio`, `story:assets`) และคง Manual WAV / Local Image เป็นตัวสำรอง ตรวจออฟไลน์ผ่าน **21 ไฟล์ / 279 tests** (ไม่เรียก API จริงระหว่างทดสอบ) **หยุดรออนุมัติ Step 14 (Local Story Production)**
+
+## Step 12 · Local Story Rendering สำเร็จ 21 ธันวาคม 2026
+
+เพิ่มเอนจินตัดต่อออฟไลน์ FFmpeg สำหรับ N ฉาก (`storyTimeline`, `imageMotionFilter`, `storyOverlay` Style E, `storyMusic` 6 moods, `storyGraph`, `renderStoryLocal`/`renderStoryFixture` และ `render:story-fixture` CLI) ผ่าน `typecheck`, `lint`, `test` (**20 ไฟล์ / 273 tests**), `build`, `format:check` และเรนเดอร์ไฟล์จำลองจริงทั้ง `STORY_BEDTIME` (`1920×1080`, 180 เฟรม, 6s, `-14 dB`) และ `STORY_SHORT` (`1080×1920`, 180 เฟรม, 6s, `-14 dB`) โดยไม่เรียก Google หรือ Paid API **หยุดรออนุมัติ Step 13 (Google AI Studio: Gemini TTS + Gemini Image)**
+
+## Step 11 · Pivot & Story Foundation สำเร็จ 21 ธันวาคม 2026
+
+ดำเนินการ Step 11 ตามข้อกำหนดทั้งหมด 24 ข้อใน [AI_STORY_FACTORY_BEDTIME_24.md](AI_STORY_FACTORY_BEDTIME_24.md) โดยเปลี่ยนทิศทางเป็น **AI Story Factory** (สายการผลิตนิทานก่อนนอนภาษาไทยพร้อมภาพประกอบ AI เพียงสายเดียว) เพิ่ม preset `STORY_BEDTIME` (1920×1080, 600s, 20–30 ภาพ) และ `STORY_SHORT` (1080×1920, 45s) พร้อมเก็บ `SUNRISE_REFERENCE` จาก CT-004 เป็นหลักฐานประวัติ เพิ่ม local versioned story manifest, character profile, storyboard frame budget, local PNG/JPEG import contract, mock image provider, `inspectWav` / manual WAV import contract, profile-aware `checkOutput`, read-only `story:plan` CLI, เอกสาร `STORY_PRODUCTION.md` พร้อมแบบฟอร์มบันทึกผลทดลอง 10 เรื่องแบบ Manual
+
+ตรวจออฟไลน์ผ่าน `npm run typecheck && npm run lint && npm test && npm run build && npm run format:check` รวม **244 tests ใน 19 ไฟล์** (จากฐานเดิม 201 tests ใน 16 ไฟล์) เปลี่ยน `"name"` ใน `package.json` และ `package-lock.json` เป็น `ai-story-factory` ตามที่เจ้าของอนุมัติ ไม่มีการติดต่อ Google, ไม่เรียก Paid API, ไม่เรนเดอร์จริง, ไม่แก้ Settings/credentials/CT-004/ชื่อโฟลเดอร์/Git remote และไม่ commit/push
+
+## แผนงาน Step 11–17 (Bedtime v2)
+
+| Step | ขอบเขตและเกณฑ์ผ่าน | สถานะ |
+|---|---|---|
+| 11 | Pivot & Story Foundation: preset `STORY_BEDTIME`/`STORY_SHORT`, versioned manifest + character + storyboard, local import contracts, mock provider, read-only `story:plan`, `STORY_PRODUCTION.md` + template ทดลอง 10 ตอน | เสร็จแล้ว (ออฟไลน์ 244/244) |
+| 12 | Local Story Rendering: dynamic N-scene timeline, still-image motion enum, subtitle Style E/BGM, render offline test fixture (`1920×1080` & `1080×1920`) | เสร็จแล้ว (ออฟไลน์ 273/273 + MP4 2 ไฟล์) |
+| 13 | Google AI Studio (Gemini TTS + Gemini Image) + Character/Image Workflow: per-scene SHA-256 cache, character references, provenance, manual WAV/image fallback | เสร็จแล้ว (ออฟไลน์ 279/279) |
+| 14 | Local Story Production: explicit approved job, narration/visuals, preview + verified MP4 local เท่านั้น | เสร็จแล้ว (ออฟไลน์ 282/282 + E2E FFmpeg) |
+| 15 | Verified Delivery: explicit delivery approval, preflight `test_data=false`, local reservation, private upload, verified hash/size, safe receipt + readback | เสร็จแล้ว (ออฟไลน์ 286/286) |
+| 16 | Pilot Story: ทดลอง 1 เรื่องแรก แล้วขยายจนครบ 10 ตอนเต็ม + คลิปสั้นจับคู่ ตรวจคุณภาพ/สิทธิ์/ต้นทุน/เวลา | กำลังดำเนินการ (`CT-006` verified local MP4) |
+| 17 | Manual Social Publishing: พิจารณาแยกหลังอนุมัติใหม่ | รอ Step 16 |
 
 ## การปิดงานทุกครั้ง · 17 ธันวาคม 2026
 

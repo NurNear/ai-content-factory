@@ -33,3 +33,52 @@ export function config(input: NodeJS.ProcessEnv) {
   return result.data;
 }
 export type Config = ReturnType<typeof config>;
+
+export const GEMINI_DEFAULT_TTS_MODEL = "gemini-2.5-flash-preview-tts";
+export const GEMINI_DEFAULT_TTS_VOICE = "Aoede";
+export const GEMINI_DEFAULT_IMAGE_MODEL = "gemini-2.5-flash-image";
+
+const geminiModelSchema = z.string().regex(/^[A-Za-z0-9._-]{3,80}$/);
+const geminiVoiceSchema = z.string().regex(/^[A-Za-z0-9_-]{2,40}$/);
+
+const geminiEnv = z.object({
+  GEMINI_API_KEY: z.string().trim().min(10).regex(/^\S+$/),
+  GEMINI_TTS_MODEL: geminiModelSchema.optional(),
+  GEMINI_TTS_VOICE: geminiVoiceSchema.optional(),
+  GEMINI_IMAGE_MODEL: geminiModelSchema.optional(),
+});
+
+export function geminiConfig(input: NodeJS.ProcessEnv) {
+  const result = geminiEnv.safeParse(input);
+  if (!result.success) {
+    const keyIssue = result.error.issues.some(
+      (i) => i.path[0] === "GEMINI_API_KEY",
+    );
+    if (keyIssue) fail("MISSING_GEMINI_API_KEY", 2);
+    fail(
+      "INVALID_GEMINI_CONFIG " +
+        result.error.issues.map((i) => i.path[0]).join(","),
+      2,
+    );
+  }
+  return {
+    apiKey: result.data.GEMINI_API_KEY,
+    ttsModel: result.data.GEMINI_TTS_MODEL ?? GEMINI_DEFAULT_TTS_MODEL,
+    ttsVoice: result.data.GEMINI_TTS_VOICE ?? GEMINI_DEFAULT_TTS_VOICE,
+    imageModel: result.data.GEMINI_IMAGE_MODEL ?? GEMINI_DEFAULT_IMAGE_MODEL,
+  };
+}
+export type GeminiConfig = ReturnType<typeof geminiConfig>;
+
+export function geminiDefaults(input: NodeJS.ProcessEnv) {
+  const ttsModel = geminiModelSchema.safeParse(input.GEMINI_TTS_MODEL);
+  const ttsVoice = geminiVoiceSchema.safeParse(input.GEMINI_TTS_VOICE);
+  const imageModel = geminiModelSchema.safeParse(input.GEMINI_IMAGE_MODEL);
+  return {
+    ttsModel: ttsModel.success ? ttsModel.data : GEMINI_DEFAULT_TTS_MODEL,
+    ttsVoice: ttsVoice.success ? ttsVoice.data : GEMINI_DEFAULT_TTS_VOICE,
+    imageModel: imageModel.success
+      ? imageModel.data
+      : GEMINI_DEFAULT_IMAGE_MODEL,
+  };
+}
