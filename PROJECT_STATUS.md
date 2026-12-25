@@ -1,5 +1,25 @@
 # สถานะโครงการ ณ 22 ธันวาคม 2026
 
+## Step 16 · ผลิต `CT-007` v1 (1080p 24 ฉาก, Local Verified MP4) · 22 ธันวาคม 2026
+
+- **ขอบเขต:** ผลิต `CT-007` (`STORY_BEDTIME`, `variant: master`, 24 ฉาก) ในเครื่องครบตั้งแต่พากย์เสียงต่อเนื่อง 4 ช่วง + สร้างภาพ 16:9 ทั้ง 24 ฉาก + เรนเดอร์ MP4 + verify ออฟไลน์ + ตรวจคุณภาพเสียง/ภาพ โดย **หยุดก่อนอัปโหลดขึ้น Google Drive** เพื่อรอเจ้าของตรวจรีวิว (ไม่แตะ `CT-006`, ไม่ commit/push)
+- **การแก้โค้ด (`src/render/story.ts`):** ขยาย timeout ของ `runTool` จาก `300_000` เป็น `1_200_000` ms (20 นาที) และ `maxBuffer` จาก `4 MB` เป็น `16 MB` เพื่อรองรับงาน 24 ฉาก 1080p
+- **เสียง (`BEDTIME_AOEDE_NATURAL_V1`, `Aoede`, `gemini-2.5-flash-preview-tts`):**
+  - พากย์ต่อเนื่อง 4 ช่วง × 6 ฉาก ลง `.stories-private/CT-007/manual/audio-raw/raw-pass-1..4.wav` (ไม่มี `headerWarnings` ทุกช่วง): Pass 1 `149.89s` (peak `-0.62 dB`), Pass 2 `107.25s` (peak `-0.35 dB`), Pass 3 `125.01s` (peak `-0.57 dB`), Pass 4 `136.85s` (peak `0.00 dB`)
+  - ตัดแบ่งด้วย FFmpeg `atrim` + `asetpts=PTS-STARTPTS` + fade `15 ms` ลง `.stories-private/CT-007/manual/audio/scene-1..24.wav` (บีบช่องว่างเงียบผิดปกติ >5s ใน S01 [`7.752s→0.85s`] และ S06 [`5.944s`, `6.044s→0.85s`])
+  - ความยาวรวม **`459.279s` (`7.65 นาที`)**, จังหวะพูด **`7.74–10.87 cps`** (ส่วนต่าง `3.13`), Raw RMS `-20.15` ถึง `-11.73 dBFS`, Auto Gain `-4.27` ถึง `+4.15 dB`
+- **ภาพประกอบ (`gemini-2.5-flash-image`, 16:9):** สร้างครบ **24/24 ฉาก** (`1344×768`) ล็อกชุดจาก `manual/references/01-jaopui-girl-ref.png` (dry-run ประมาณการ `\$0.936`)
+- **ผลเตรียม/เรนเดอร์/verify (`CT-007` v1):**
+  - `story:prepare` (`--voice Aoede --motion STATIC --no-ai-badge --ref manual/references/01-jaopui-girl-ref.png`, ไม่ส่ง `--style-prompt`) + `story:validate`: `valid: true`, `manifestFingerprint: cdcdf756c5c6bfb59727ead061ac9f13507b4c440ff8295c04f95720c015ad3d`
+  - `story:render`: สร้าง `outputs/CT-007/CT-007-master-story_bedtime.mp4` (`59,907,896` ไบต์, `1920×1080`, `30 fps`, `13,779` เฟรม, วิดีโอ `459.3s`, เสียง `459.279s`, peak `-1 dB`, `decoded: true`, SHA-256 `d7aa018fcc6e1437f7f934995ff5261ac81427424b606e85c4ebd7085c0a91ff`, ใบเสร็จ `.stories-private/CT-007/render-master.json`) ใช้เวลา 4 นาที 13 วินาที
+  - `story:verify` (ออฟไลน์): `verified: true`, `receiptMatched: true`, `decoded: true`, `h264`/`aac`
+  - EBU R128: Integrated **`-17.2 LUFS`**, LRA **`3.2 LU`**, True Peak **`-0.5 dBFS`** *(สูงกว่าเป้า `-2 dBTP` เล็กน้อยเนื่องจาก Pass 4 S24 peak ดิบ `0 dB`)*
+- **ผลตรวจภาพด้วยตา (contact sheet 6×4 + เฟรม `t=15s`/`t=180s`):**
+  - ชุดตัวละครตรงกับ `01-jaopui-girl-ref.png` โทนสีน้ำละมุน ไม่มีข้อความ/ลายน้ำ ซับ Style E คมชัด ไม่มี badge `ภาพจำลอง AI`
+  - **ข้อสังเกตที่ควรพิจารณาแก้เฉพาะจุด:** **S24** มีเด็กผู้หญิงมนุษย์นอนกอดกระต่ายติดมา; **S15, S17, S19** เปลี่ยนเป็นฉากในห้องนอนแทนริมบ่อ; **S1, S2, S12** มีขอบขาว/พื้นหลังขาว; **S20** อยู่ในเรือดอกมะลิ; **S22** ยืนบนใบบัว
+- **ผลตรวจโค้ด & สถานะคลาวด์/Git:** `typecheck`, `lint`, `npm test` (**25 ไฟล์ / 303 tests passed** หลังรันซ้ำ 1 รอบจาก flake ของ `WARM` BGM), `build`, `format:check` ผ่านทั้งหมด; `CT-007` ยังเป็น `PENDING` (ยังไม่ส่งมอบ, 48 ไฟล์ `PENDING_REVIEW`); การแก้ไข `src/render/story.ts` และเอกสาร 4 ไฟล์ยังไม่ได้ commit/push
+- **ขั้นถัดไป:** รอเจ้าของเปิดชม/ฟัง `CT-007` v1 เพื่อตัดสินใจว่าจะ (1) สั่ง gen แก้เฉพาะฉากที่มีข้อสังเกต (เช่น S24, S15/S17/S19, S1/S2/S12) และ/หรือปรับ True Peak ให้ ≤ `-2 dBTP`, หรือ (2) อนุมัติสิทธิ์และส่งมอบขึ้น Drive, และ (3) commit/push ครับ
+
 ## Step 16 · ยกเลิกและลบงานเก่า `CT-001`–`CT-005` · 22 ธันวาคม 2026
 
 - **ขอบเขต:** ตามคำสั่งเจ้าของ (`CT-001`–`CT-004` จาก commit `8f9f074` และสั่งเพิ่ม "ลบ CT-005 ด้วย") โดยไม่แตะโค้ด `src/`/`tests/`, `CT-006`, หรือ `CT-007`

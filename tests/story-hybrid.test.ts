@@ -514,3 +514,202 @@ it("validates --ref CLI flag safely before dispatch", async () => {
     }),
   );
 });
+
+it("prefers manual/images (.png/.jpeg) over image-cache and manual/videos over manual/images", async () => {
+  const root = await mkdtemp(join(tmpdir(), "acf-manual-override-"));
+  const storiesRoot = join(root, "stories");
+  const outputsRoot = join(root, "outputs");
+  const job = makeJob("CT-402", 2.0);
+  const jobDir = join(storiesRoot, job.Job_ID);
+  try {
+    await mkdir(join(jobDir, "manual/audio"), { recursive: true });
+    await mkdir(join(jobDir, "manual/images"), { recursive: true });
+    await mkdir(join(jobDir, "manual/videos"), { recursive: true });
+
+    // Seed manual WAV audio for both scenes.
+    for (const scene of job.Scenes_JSON) {
+      await writeFile(
+        join(jobDir, `manual/audio/scene-${scene.id}.wav`),
+        createToneWav(2.0, 220, 24000),
+      );
+    }
+
+    // Seed cached Gemini images for both scenes in image-cache/.
+    const cachedPng = createSolidPng(64, 64, [10, 20, 30]);
+    const imgFetch = vi.fn(
+      async () =>
+        new Response(
+          JSON.stringify({
+            candidates: [
+              {
+                content: {
+                  parts: [
+                    {
+                      inlineData: {
+                        mimeType: "image/png",
+                        data: cachedPng.toString("base64"),
+                      },
+                    },
+                  ],
+                },
+              },
+            ],
+          }),
+          { status: 200 },
+        ),
+    );
+    await runStoryAssets({
+      job,
+      preset: "STORY_BEDTIME",
+      model: GEMINI_DEFAULT_IMAGE_MODEL,
+      options: {
+        execute: true,
+        cacheRoot: storiesRoot,
+        artStyle: DEFAULT_BEDTIME_ART_STYLE,
+      },
+      createProvider: () =>
+        createGeminiImageProvider({
+          apiKey: FAKE_KEY,
+          fetchImpl: imgFetch as unknown as typeof fetch,
+        }),
+    });
+    expect(imgFetch).toHaveBeenCalledTimes(2);
+
+    // Add manual overrides: scene 1 as .png, scene 2 as .jpeg.
+    const manualPng = createSolidPng(64, 64, [180, 120, 60]);
+    const manualPngPath = join(jobDir, "manual/images/scene-1.png");
+    await writeFile(manualPngPath, manualPng);
+    const manualPngHash = sha256Hex(manualPng);
+
+    const manualJpegPath = join(jobDir, "manual/images/scene-2.jpeg");
+    await promisify(execFile)(
+      resolve(".tools", "ffmpeg"),
+      [
+        "-hide_banner",
+        "-nostdin",
+        "-y",
+        "-f",
+        "lavfi",
+        "-i",
+        "color=c=0x223344:s=64x64:d=0.1",
+        "-frames:v",
+        "1",
+        manualJpegPath,
+      ],
+      { timeout: 30000, maxBuffer: 4 * 1024 * 1024 },
+    );
+    const manualJpegHash = sha256Hex(await readFile(manualJpegPath));
+
+    // runStoryAssets dry-run skips both manual images (including .jpeg).
+    const dryAssets = await runStoryAssets({
+      job,
+      preset: "STORY_BEDTIME",
+      model: GEMINI_DEFAULT_IMAGE_MODEL,
+      options: {
+        cacheRoot: storiesRoot,
+        artStyle: DEFAULT_BEDTIME_ART_STYLE,
+      },
+    });
+    expect(dryAssets).toMatchObject({
+      skippedManualScenes: 2,
+      uncachedScenes: 0,
+    });
+    expect(dryAssets.scenes[0]).toMatchObject({ id: 1, manualAsset: "image" });
+    expect(dryAssets.scenes[1]).toMatchObject({ id: 2, manualAsset: "image" });
+
+    // prepareStoryManifest resolves both scenes to MANUAL_IMAGE (overriding image-cache/).
+    const prepImages = await prepareStoryManifest({
+      job,
+      preset: "STORY_BEDTIME",
+      execute: true,
+      storiesRoot,
+      outputsRoot,
+      artStyle: DEFAULT_BEDTIME_ART_STYLE,
+    });
+    const manifestImages = JSON.parse(
+      await readFile(prepImages.manifestPath, "utf8"),
+    ) as {
+      assetProvenance: {
+        assetId: string;
+        kind: string;
+        source: string;
+        relativePath: string;
+        sha256: string;
+      }[];
+    };
+    const img1 = manifestImages.assetProvenance.find(
+      (a) => a.assetId === "img-1",
+    );
+    const img2 = manifestImages.assetProvenance.find(
+      (a) => a.assetId === "img-2",
+    );
+    expect(img1).toMatchObject({
+      kind: "image",
+      source: "MANUAL_IMAGE",
+      relativePath: "manual/images/scene-1.png",
+      sha256: manualPngHash,
+    });
+    expect(img2).toMatchObject({
+      kind: "image",
+      source: "MANUAL_IMAGE",
+      relativePath: "manual/images/scene-2.jpeg",
+      sha256: manualJpegHash,
+    });
+    const validImages = await validateLocalStory({
+      job,
+      storiesRoot,
+      outputsRoot,
+    });
+    expect(validImages.valid).toBe(true);
+
+    // Adding manual/videos/scene-1.mp4 overrides manual/images/scene-1.png.
+    const manualVideoPath = join(jobDir, "manual/videos/scene-1.mp4");
+    await createFlowStyleMp4(manualVideoPath, 1.5, 640, 360, 24);
+    const manualVideoHash = sha256Hex(await readFile(manualVideoPath));
+
+    const prepHybrid = await prepareStoryManifest({
+      job,
+      preset: "STORY_BEDTIME",
+      execute: true,
+      overwrite: true,
+      storiesRoot,
+      outputsRoot,
+      artStyle: DEFAULT_BEDTIME_ART_STYLE,
+    });
+    const manifestHybrid = JSON.parse(
+      await readFile(prepHybrid.manifestPath, "utf8"),
+    ) as {
+      assetProvenance: {
+        assetId: string;
+        kind: string;
+        source: string;
+        relativePath: string;
+        sha256: string;
+      }[];
+    };
+    expect(
+      manifestHybrid.assetProvenance.find((a) => a.assetId === "vid-1"),
+    ).toMatchObject({
+      kind: "video",
+      source: "MANUAL_VIDEO",
+      relativePath: "manual/videos/scene-1.mp4",
+      sha256: manualVideoHash,
+    });
+    expect(
+      manifestHybrid.assetProvenance.find((a) => a.assetId === "img-2"),
+    ).toMatchObject({
+      kind: "image",
+      source: "MANUAL_IMAGE",
+      relativePath: "manual/images/scene-2.jpeg",
+      sha256: manualJpegHash,
+    });
+    const validHybrid = await validateLocalStory({
+      job,
+      storiesRoot,
+      outputsRoot,
+    });
+    expect(validHybrid.valid).toBe(true);
+  } finally {
+    await rm(root, { recursive: true, force: true });
+  }
+}, 30000);

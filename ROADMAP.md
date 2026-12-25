@@ -1,5 +1,9 @@
 # แผนพัฒนา AI Story Factory (Bedtime v2)
 
+## Step 16 · ผลิต `CT-007` v1 (1080p 24 ฉาก, Local Verified MP4) · 22 ธันวาคม 2026
+
+ผลิต `CT-007` v1 (`STORY_BEDTIME`, `1920×1080`, 24 ฉาก) ครบในเครื่องแล้ว: เสียง `Aoede` 4 ช่วงต่อเนื่องตัดแบ่งเป็น `scene-1..24.wav` (`459.28s` / `7:39`, `cps 7.74–10.87`) + ภาพ 16:9 ทั้ง 24 ฉากล็อกชุดจาก `01-jaopui-girl-ref.png` + ดนตรีกล่อมนอน 6/8 + `--motion STATIC --no-ai-badge` ได้ `outputs/CT-007/CT-007-master-story_bedtime.mp4` (`59,907,896` ไบต์, `-17.2 LUFS`, `LRA 3.2 LU`, True Peak `-0.5 dBFS`, `verified: true`, `receiptMatched: true`) และผ่านเทสต์ออฟไลน์ครบ 25 ไฟล์ / 303 tests — ยังไม่ส่งมอบ (`PENDING`, 48 ไฟล์ `PENDING_REVIEW`) รอเจ้าของรีวิวก่อนแก้ภาพเฉพาะฉาก (โดยเฉพาะ S24) หรืออนุมัติส่งมอบครับ
+
 ## Step 16 · ยกเลิกและลบงานเก่า `CT-001`–`CT-005` · 22 ธันวาคม 2026
 
 ลบงานเก่า `CT-001`–`CT-005` ออกจาก Google Sheets (`Content Queue` และ `Logs`), ย้าย `CT-004-Sunrise.mp4` บน Google Drive ลงถังขยะ (`trashed: true`) และลบไฟล์ `CT-004` ในเครื่อง (`outputs/CT-004/` ~299 MB และไฟล์ `CT-004` ใน `.delivery-private/`) เรียบร้อยแล้ว (`Dashboard` formulas ปกติ, `งานทั้งหมด=2`, `DRAFT=0`, `PENDING=1`, `COMPLETED=1`, `Content Queue` เหลือเฉพาะ `CT-006` `COMPLETED` และ `CT-007` `PENDING`) — เอกสารรอบลบ `CT-005` commit และ push ขึ้น `origin/main` แล้ว ขั้นถัดไปคือผลิต `CT-007` (`PENDING`, 24 ฉาก, 600s) เมื่อเจ้าของสั่งเริ่มครับ

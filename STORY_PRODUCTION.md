@@ -63,8 +63,8 @@
 - `npm run story:plan -- CT-xxx --preset STORY_BEDTIME|STORY_SHORT [--dry-run]` (Read-Only)
 - `npm run render:story-fixture -- --preset STORY_BEDTIME|STORY_SHORT` (Offline Fixture MP4)
 - `npm run story:audio -- CT-xxx --preset STORY_BEDTIME|STORY_SHORT [--scene N] [--voice NAME] [--style-prompt TEXT] [--dry-run|--execute]` (Dry-run เป็นค่าเริ่มต้น; `--execute` เรียก Gemini TTS + SHA-256 cache)
-- `npm run story:assets -- CT-xxx --preset STORY_BEDTIME|STORY_SHORT [--scene N] [--art-style TEXT] [--ref REL_PATH] [--dry-run|--execute]` (Dry-run เป็นค่าเริ่มต้น; `--execute` เรียก Gemini Image + SHA-256 cache, โหลดภาพอ้างอิงจาก `manual/references/` หรือ `--ref` สูงสุด 6 ภาพ และ **ข้ามฉากที่มี `manual/videos/scene-N.mp4` หรือ `manual/images/scene-N.png|jpg` อัตโนมัติ** เพื่อประหยัดเครดิต API)
-- `npm run story:prepare -- CT-xxx --preset STORY_BEDTIME|STORY_SHORT [--variant ID] [--motion MOTION] [--mood MOOD] [--style-prompt TEXT] [--no-ai-badge] [--ref REL_PATH] [--dry-run|--execute]` (สร้าง local manifest จาก Flow MP4 / Gemini cache / manual fallback พร้อมผูก `referenceHashes` และ `stylePrompt` ให้ตรงกับ `story:audio`/`story:assets`; `--no-ai-badge` ซ่อนป้าย `ภาพจำลอง AI` บนภาพโดยยังเก็บ provenance ไว้ใน manifest)
+- `npm run story:assets -- CT-xxx --preset STORY_BEDTIME|STORY_SHORT [--scene N] [--art-style TEXT] [--ref REL_PATH] [--dry-run|--execute]` (Dry-run เป็นค่าเริ่มต้น; `--execute` เรียก Gemini Image + SHA-256 cache, โหลดภาพอ้างอิงจาก `manual/references/` หรือ `--ref` สูงสุด 6 ภาพ และ **ข้ามฉากที่มี `manual/videos/scene-N.mp4` หรือ `manual/images/scene-N.png|jpg|jpeg` อัตโนมัติ** เพื่อประหยัดเครดิต API)
+- `npm run story:prepare -- CT-xxx --preset STORY_BEDTIME|STORY_SHORT [--variant ID] [--motion MOTION] [--mood MOOD] [--style-prompt TEXT] [--no-ai-badge] [--ref REL_PATH] [--dry-run|--execute]` (สร้าง local manifest โดยเลือกลำดับสื่อภาพเป็น `manual/videos/` → `manual/images/` → Gemini `image-cache/` พร้อมผูก `referenceHashes` และ `stylePrompt` ให้ตรงกับ `story:audio`/`story:assets`; `--no-ai-badge` ซ่อนป้าย `ภาพจำลอง AI` บนภาพโดยยังเก็บ provenance ไว้ใน manifest)
 - `npm run story:validate -- CT-xxx [--variant ID]` (Read-Only; ตรวจ hash สื่อทั้งหมดรวมไฟล์ MP4 ของ Flow)
 - `npm run story:preview -- CT-xxx [--variant ID] [--max-scenes N] [--no-ai-badge] [--accept-actual-timing] [--dry-run|--execute]` (รองรับ hybrid video + image scenes)
 - `npm run story:render -- CT-xxx [--variant ID] [--no-ai-badge] [--accept-actual-timing] [--dry-run|--execute]` (รองรับ hybrid video + image scenes; normalize fps/size และ mute เสียงจากคลิป Flow)
@@ -124,8 +124,8 @@
 - **Google Flow / Veo (Hero Shots & Shorts):**
   1. ใช้สร้างคลิปสั้น 4–8 วินาทีเฉพาะ **ฉากเปิดเรื่อง (Opening Hook 1–2 ฉากแรก)** หรือ **คลิปโปรโมต 45 วินาที (`STORY_SHORT`)** เพื่อประหยัดเครดิต
   2. บันทึกไฟล์ MP4 ลง `.stories-private/<Job_ID>/manual/videos/scene-<N>.mp4`
-  3. `story:assets` จะ **ข้ามฉากที่มี `manual/videos/scene-<N>.mp4` (หรือ `manual/images/scene-<N>.png|jpg`) อัตโนมัติ** ไม่เรียก Gemini Image API และไม่นับเข้าประมาณการต้นทุน
-  4. `story:prepare` และ `story:render` จะผสมคลิปวิดีโอ Flow (normalize fps/ความละเอียด, mute เสียงเดิมของคลิป Flow, loop หากสั้นกว่าเวลาเสียงพากย์) เข้ากับฉากภาพนิ่ง Ken Burns, เสียงพากย์ไทย, BGM, ซับ Style E และเปิดป้าย `ภาพจำลอง AI` (`aiLabeled: true`) อัตโนมัติ
+  3. `story:assets` จะ **ข้ามฉากที่มี `manual/videos/scene-<N>.mp4` (หรือ `manual/images/scene-<N>.png|jpg|jpeg`) อัตโนมัติ** ไม่เรียก Gemini Image API และไม่นับเข้าประมาณการต้นทุน
+  4. `story:prepare` จะเลือกลำดับไฟล์ภาพเป็น **`manual/videos/scene-<N>.mp4` → `manual/images/scene-<N>.png|jpg|jpeg` → Gemini `image-cache/`** (ไฟล์จาก Google Flow ทั้งภาพนิ่งและคลิป MP4 จะทับแคชเดิมอัตโนมัติ) และ `story:render` จะผสมคลิปวิดีโอ Flow (normalize fps/ความละเอียด, mute เสียงเดิมของคลิป Flow, loop หากสั้นกว่าเวลาเสียงพากย์) เข้ากับฉากภาพนิ่ง Ken Burns, เสียงพากย์ไทย, BGM, ซับ Style E และเปิดป้าย `ภาพจำลอง AI` (`aiLabeled: true`) อัตโนมัติ
 
 > **หมายเหตุด้านสิทธิ์:** ไฟล์ที่นำเข้าจาก Whisk หรือ Flow ยังถูกตั้งค่าเริ่มต้นเป็น `rightsStatus: "PENDING_REVIEW"` และ `humanReviewed: false` เสมอ — ต้องผ่านการตรวจด้วยตนเองก่อนส่งมอบ (`story:deliver`)
 

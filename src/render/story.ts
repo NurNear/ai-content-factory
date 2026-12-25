@@ -150,7 +150,7 @@ async function runTool(
     return await promisify(execFile)(
       resolve(".tools", name),
       ["-hide_banner", ...args],
-      { cwd, timeout: 300000, maxBuffer: 4 * 1024 * 1024 },
+      { cwd, timeout: 1_200_000, maxBuffer: 16 * 1024 * 1024 },
     );
   } catch (e) {
     if ((e as NodeJS.ErrnoException).code === "ENOENT") {

@@ -49,7 +49,7 @@ async function detectManualSceneAsset(
     join(jobDir, `manual/videos/scene-${sceneId}.mp4`),
   ).catch(() => null);
   if (videoStat?.isFile()) return "video";
-  for (const ext of ["png", "jpg"] as const) {
+  for (const ext of ["png", "jpg", "jpeg"] as const) {
     const imgStat = await lstat(
       join(jobDir, `manual/images/scene-${sceneId}.${ext}`),
     ).catch(() => null);

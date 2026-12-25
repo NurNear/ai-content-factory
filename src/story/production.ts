@@ -282,7 +282,7 @@ export async function discoverStoryAssets(input: DiscoverStoryAssetsInput) {
       }
     }
 
-    // 2. Visual: Manual Flow MP4 first, then Gemini image cache, then manual PNG/JPEG fallback.
+    // 2. Visual: Manual Flow MP4 first, then manual PNG/JPG/JPEG override, then Gemini image cache.
     const manualVideoRel = `manual/videos/scene-${scene.id}.mp4`;
     if (await fileExistsRegular(join(input.jobDir, manualVideoRel))) {
       const imported = await importLocalVideo({
@@ -307,6 +307,35 @@ export async function discoverStoryAssets(input: DiscoverStoryAssetsInput) {
       videoSceneCount += 1;
       continue;
     }
+
+    let foundManual = false;
+    for (const ext of ["png", "jpg", "jpeg"] as const) {
+      const manualRel = `manual/images/scene-${scene.id}.${ext}`;
+      if (await fileExistsRegular(join(input.jobDir, manualRel))) {
+        const imported = await importLocalImage({
+          rootDir: input.jobDir,
+          relativePath: manualRel,
+          source: "manual-local-image",
+          license: "owner-supplied-review-required",
+          rightsStatus: "PENDING_REVIEW",
+          provider: "manual",
+          humanReviewed: false,
+        });
+        sceneImages.set(scene.id, {
+          kind: "image",
+          source: "MANUAL_IMAGE",
+          relativePath: manualRel,
+          sha256: imported.technical.sha256,
+          provider: "manual",
+          license: imported.provenance.license,
+          rightsStatus: imported.provenance.rightsStatus,
+          humanReviewed: imported.provenance.humanReviewed,
+        });
+        foundManual = true;
+        break;
+      }
+    }
+    if (foundManual) continue;
 
     const prompt = buildCharacterConsistencyPrompt({
       scenePrompt: scene.visualQuery,
@@ -335,34 +364,7 @@ export async function discoverStoryAssets(input: DiscoverStoryAssetsInput) {
         humanReviewed: cachedImage.meta.humanReviewed,
       });
     } else {
-      let foundManual = false;
-      for (const ext of ["png", "jpg"] as const) {
-        const manualRel = `manual/images/scene-${scene.id}.${ext}`;
-        if (await fileExistsRegular(join(input.jobDir, manualRel))) {
-          const imported = await importLocalImage({
-            rootDir: input.jobDir,
-            relativePath: manualRel,
-            source: "manual-local-image",
-            license: "owner-supplied-review-required",
-            rightsStatus: "PENDING_REVIEW",
-            provider: "manual",
-            humanReviewed: false,
-          });
-          sceneImages.set(scene.id, {
-            kind: "image",
-            source: "MANUAL_IMAGE",
-            relativePath: manualRel,
-            sha256: imported.technical.sha256,
-            provider: "manual",
-            license: imported.provenance.license,
-            rightsStatus: imported.provenance.rightsStatus,
-            humanReviewed: imported.provenance.humanReviewed,
-          });
-          foundManual = true;
-          break;
-        }
-      }
-      if (!foundManual) missingImageScenes.push(scene.id);
+      missingImageScenes.push(scene.id);
     }
   }
 

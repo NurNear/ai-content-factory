@@ -1,5 +1,11 @@
 # ประวัติการพัฒนา
 
+## Step 16 · ผลิต `CT-007` v1 (1080p 24 ฉาก, Local Verified MP4) · 22 ธันวาคม 2026
+
+- ขยาย FFmpeg timeout/buffer ใน `src/render/story.ts` (`timeout: 1_200_000`, `maxBuffer: 16 MB`) เพื่อรองรับการเรนเดอร์ 24 ฉาก 1080p
+- พากย์เสียง **`Aoede`** (`BEDTIME_AOEDE_NATURAL_V1`, `gemini-2.5-flash-preview-tts`) ต่อเนื่อง 4 ช่วง × 6 ฉาก (`raw-pass-1..4.wav`, ไม่มี `headerWarnings`) แล้วตัดแบ่งลง `manual/audio/scene-1..24.wav` (`459.279s` / `7.65 นาที`, `cps 7.74–10.87`, auto gain `-4.27` ถึง `+4.15 dB`) และบีบช่องว่างเงียบ >5s ใน S01/S06 เหลือ `0.85s`
+- สร้างภาพประกอบ 16:9 (`gemini-2.5-flash-image`, `1344×768`) ครบ 24/24 ฉากล็อกชุดจาก `01-jaopui-girl-ref.png`, prepare/validate `manifest-master.json`, เรนเดอร์ `outputs/CT-007/CT-007-master-story_bedtime.mp4` (`59,907,896` ไบต์, `1920×1080`, `30 fps`, `13,779` เฟรม, `459.3s`, `-17.2 LUFS`, `LRA 3.2 LU`, True Peak `-0.5 dBFS`, SHA-256 `d7aa018fcc6e1437f7f934995ff5261ac81427424b606e85c4ebd7085c0a91ff`) และ verify ออฟไลน์ผ่าน (`verified: true`, `receiptMatched: true`) — ยังไม่ส่งมอบ (`PENDING`, 48 ไฟล์ `PENDING_REVIEW`, ยังไม่ commit/push); ตรวจพบข้อสังเกตภาพ S24 (มีเด็กมนุษย์), S15/S17/S19 (ห้องนอนแทนริมบ่อ), S1/S2/S12 (ขอบขาว) รอเจ้าของรีวิว
+
 ## Step 16 · ยกเลิกและลบงานเก่า `CT-001`–`CT-005` · 22 ธันวาคม 2026
 
 - ลบไฟล์ในเครื่อง: `outputs/CT-004/` (~299 MB) และ `.delivery-private/{CT-004.json,004.claim,send004.mjs}` (ไม่มีไฟล์ `CT-005`; คง `.delivery-private/folder.id`, `.delivery-private/CT-006.json`, `outputs/CT-006/` ไว้ครบ)
